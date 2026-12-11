@@ -1,11 +1,11 @@
 {
-  "name": "OM-D E-M1X EXIF Frame Studio",
-  "short_name": "E-M1X EXIF",
-  "description": "EXIF Frame Generator",
+  "name": "Photo Frames",
+  "short_name": "Photo Frames",
+  "description": "Records EXIF metadata including environmental sensor data onto photo frames.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0f14",
-  "theme_color": "#14171e",
+  "background_color": "#F3F2EE",
+  "theme_color": "#F3F2EE",
   "orientation": "any"
 }

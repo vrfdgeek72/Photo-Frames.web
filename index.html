@@ -1,45 +1,46 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="E-M1X EXIF" />
-<meta name="theme-color" content="#14171e" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Photo Frames" />
+<meta name="theme-color" content="#F3F2EE" />
 <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2312161f'/%3E%3Ccircle cx='90' cy='90' r='52' fill='none' stroke='%234c9aff' stroke-width='8'/%3E%3Cpolygon points='90,46 101,90 79,90' fill='%23ff5a5f'/%3E%3Cpolygon points='90,134 101,90 79,90' fill='%23eef1f6'/%3E%3C/svg%3E" />
-<title>OM-D E-M1X EXIF Frame Studio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%23181715'/%3E%3Crect x='34' y='28' width='112' height='124' rx='6' fill='%23F3F2EE'/%3E%3Crect x='46' y='40' width='88' height='80' rx='2' fill='%23636059'/%3E%3Crect x='46' y='132' width='52' height='6' rx='2' fill='%23181715'/%3E%3C/svg%3E" />
+<title>Photo Frames</title>
 <style>
   :root {
-    --bg: #0d0f14;
-    --panel: #14171e;
-    --panel-2: #1c202a;
-    --border: #2a303e;
-    --text: #eef1f6;
-    --muted: #8d97aa;
-    --accent: #4c9aff;
-    --accent-hover: #6eb0ff;
-    --success: #34d399;
+    --bg-main: #F3F2EE;       /* Stone White */
+    --bg-surface: #E4E2DC;    /* Pebble Gray */
+    --bg-input: #FAF9F6;      /* Crisp paper tint */
+    --border: #C7C4BC;        /* Ash Taupe */
+    --text-muted: #636059;    /* Slate Warm */
+    --text-dark: #181715;     /* Obsidian Warm */
+    --dark-hover: #2E2C28;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bottom: env(safe-area-inset-bottom, 0px);
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
   html, body {
     height: 100%;
     height: 100dvh;
     overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard", "Segoe UI", sans-serif;
+    background: var(--bg-main);
+    color: var(--text-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Pretendard", "Hiragino Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
   }
   body { display: flex; flex-direction: column; }
 
   /* Header */
   header {
-    padding: calc(8px + var(--safe-top)) 14px 8px;
-    background: var(--panel);
+    padding: calc(8px + var(--safe-top)) 12px 8px;
+    background: var(--bg-main);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -54,31 +55,50 @@
     gap: 8px;
     font-weight: 700;
     font-size: 14.5px;
+    letter-spacing: -0.25px;
+    color: var(--text-dark);
     white-space: nowrap;
   }
-  .brand-badge {
-    background: linear-gradient(135deg, #2563eb, #0ea5e9);
-    color: #fff;
-    font-size: 10.5px;
-    padding: 2px 6px;
-    border-radius: 5px;
-    font-weight: 700;
+  .brand-mark {
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--text-dark);
+    border-radius: 2px;
+    position: relative;
+    flex-shrink: 0;
   }
-  .header-actions {
-    display: flex;
-    gap: 6px;
-    align-items: center;
+  .brand-mark::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 1.5px;
+    height: 2px;
+    background: var(--text-dark);
   }
-  button {
-    background: var(--panel-2);
-    color: var(--text);
+
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  select.lang-select {
+    width: auto;
+    background: var(--bg-input);
     border: 1px solid var(--border);
-    padding: 7px 11px;
-    border-radius: 8px;
+    color: var(--text-dark);
+    padding: 5px 7px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  button {
+    background: var(--bg-input);
+    color: var(--text-dark);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 7px;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -86,36 +106,51 @@
     white-space: nowrap;
   }
   button:active { transform: scale(0.97); }
-  button:hover { border-color: #4b5568; background: #242a37; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #07111f; }
-  button.primary:hover { background: var(--accent-hover); }
-  button.success { background: #10b981; border-color: #10b981; color: #052016; }
-  button:disabled { opacity: 0.42; pointer-events: none; }
+  button.primary {
+    background: var(--text-dark);
+    border-color: var(--text-dark);
+    color: var(--bg-main);
+  }
+  button.secondary {
+    background: var(--text-muted);
+    border-color: var(--text-muted);
+    color: var(--bg-main);
+  }
+  button:disabled {
+    background: var(--bg-surface);
+    border-color: var(--border);
+    color: #9A968E;
+    pointer-events: none;
+  }
 
-  /* Workspace */
+  /* Layout */
   .workspace {
     display: flex;
+    flex-direction: column;
     flex: 1;
     min-height: 0;
     overflow: hidden;
   }
 
-  /* Left / Top Preview Stage */
+  /* Top Preview Stage */
   .stage {
-    flex: 1;
+    flex: none;
+    height: 41dvh;
+    min-height: 215px;
     display: flex;
     flex-direction: column;
-    background: radial-gradient(circle at center, #181c25 0%, #0a0c10 100%);
+    background: var(--bg-surface);
     position: relative;
-    min-height: 0;
     overflow: hidden;
+    transition: height 0.2s ease;
   }
+  .stage.expanded { height: 68dvh; }
   .canvas-wrap {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 12px;
     min-height: 0;
     overflow: hidden;
     position: relative;
@@ -124,43 +159,57 @@
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
-    box-shadow: 0 18px 48px rgba(0,0,0,0.65);
-    border-radius: 3px;
+    box-shadow: 0 10px 28px rgba(24, 23, 21, 0.16);
+    border-radius: 2px;
     display: none;
   }
   .stage-expand-btn {
-    display: none;
     position: absolute;
     right: 10px;
     bottom: 10px;
-    background: rgba(16, 19, 26, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    padding: 5px 9px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--text-dark);
+    padding: 5px 10px;
     font-size: 11px;
     border-radius: 99px;
     z-index: 5;
   }
+
   .dropzone {
-    width: min(500px, 92%);
-    padding: 32px 20px;
-    border: 2px dashed #343d4f;
-    border-radius: 16px;
-    background: rgba(20, 23, 30, 0.78);
+    width: min(440px, 92%);
+    padding: 24px 18px;
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    background: var(--bg-main);
     text-align: center;
     cursor: pointer;
-    transition: 0.2s;
   }
-  .dropzone.dragover { border-color: var(--accent); background: rgba(37, 99, 235, 0.12); }
-  .dropzone h2 { font-size: 16px; margin-bottom: 8px; }
-  .dropzone p { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
-  .dropzone-actions { margin-top: 14px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .dropzone h2 {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-dark);
+    margin-bottom: 7px;
+  }
+  .dropzone p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+  .dropzone-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 
+  /* Queue Bar */
   .queue-bar {
-    height: 64px;
-    background: rgba(15, 18, 24, 0.94);
+    height: 54px;
+    background: var(--bg-main);
     border-top: 1px solid var(--border);
-    padding: 6px 10px;
+    padding: 5px 10px;
     display: none;
     align-items: center;
     gap: 8px;
@@ -171,39 +220,45 @@
   .queue-bar.visible { display: flex; }
   .thumb-item {
     position: relative;
-    height: 48px;
-    min-width: 48px;
-    max-width: 72px;
-    border-radius: 6px;
+    height: 42px;
+    min-width: 42px;
+    max-width: 64px;
+    border-radius: 5px;
     overflow: hidden;
-    border: 2px solid transparent;
+    border: 2px solid var(--border);
     cursor: pointer;
     flex-shrink: 0;
-    background: #000;
+    background: var(--bg-surface);
   }
-  .thumb-item.active { border-color: var(--accent); }
+  .thumb-item.active { border-color: var(--text-dark); }
   .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb-item .remove-btn {
-    position: absolute; top: 1px; right: 1px;
-    width: 17px; height: 17px; padding: 0;
-    border-radius: 50%; border: none;
-    background: rgba(0,0,0,0.75); color: #fff; font-size: 11px;
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    width: 17px;
+    height: 17px;
+    padding: 0;
+    border-radius: 50%;
+    border: none;
+    background: rgba(24, 23, 21, 0.8);
+    color: var(--bg-main);
+    font-size: 11px;
   }
 
-  /* Controls Panel (Desktop Sidebar / Mobile Bottom Sheet) */
+  /* Bottom Controls Sheet */
   .controls-shell {
-    width: 376px;
-    background: var(--panel);
-    border-left: 1px solid var(--border);
+    width: 100%;
+    flex: 1;
+    background: var(--bg-main);
     display: flex;
     flex-direction: column;
     min-height: 0;
-    flex-shrink: 0;
   }
   .mobile-tabs {
-    display: none;
+    display: grid;
     grid-template-columns: repeat(4, 1fr);
-    background: #101319;
+    background: var(--bg-main);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
@@ -212,30 +267,30 @@
     border: none;
     border-radius: 0;
     background: transparent;
-    color: var(--muted);
+    color: var(--text-muted);
     padding: 10px 4px;
     font-size: 12.5px;
     font-weight: 600;
     border-bottom: 2px solid transparent;
   }
   .tab-btn.active {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
-    background: rgba(76, 154, 255, 0.06);
+    color: var(--text-dark);
+    border-bottom-color: var(--text-dark);
+    background: var(--bg-surface);
   }
   .sidebar-scroll {
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 14px 14px calc(22px + var(--safe-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    padding: 12px 12px calc(22px + var(--safe-bottom));
   }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
+
   .section {
-    background: var(--panel-2);
+    background: var(--bg-surface);
     border: 1px solid var(--border);
-    border-radius: 11px;
+    border-radius: 10px;
     padding: 12px;
   }
   .section-title {
@@ -243,134 +298,142 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: var(--muted);
+    color: var(--text-muted);
     margin-bottom: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
+
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
   .field:last-child { margin-bottom: 0; }
-  .field label { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
-  input[type="text"], select {
+  .field label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 16px prevents iOS Safari auto-zoom on focus */
+  input[type="text"], .section select {
     width: 100%;
-    background: #11141b;
+    background: var(--bg-input);
     border: 1px solid var(--border);
-    color: var(--text);
-    padding: 7px 9px;
-    border-radius: 7px;
-    font-size: 13px;
+    color: var(--text-dark);
+    padding: 8px 10px;
+    border-radius: 6px;
+    font-size: 16px;
     outline: none;
   }
-  input[type="text"]:focus, select:focus { border-color: var(--accent); }
-  input[type="range"] { width: 100%; accent-color: var(--accent); height: 22px; }
+  input[type="text"]:focus, .section select:focus { border-color: var(--text-dark); }
+  input[type="range"] { width: 100%; accent-color: var(--text-dark); height: 24px; }
 
+  /* Toggle Chips */
   .toggle-list { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     padding: 6px 10px;
-    border-radius: 7px;
-    background: #11141b;
+    border-radius: 6px;
+    background: var(--bg-input);
     border: 1px solid var(--border);
+    color: var(--text-muted);
     font-size: 12px;
+    font-weight: 600;
     cursor: pointer;
     user-select: none;
   }
-  .chip input { accent-color: var(--accent); width: 14px; height: 14px; }
-  .chip.active { border-color: var(--accent); background: rgba(76, 154, 255, 0.14); color: #fff; }
+  .chip input { accent-color: var(--text-dark); width: 14px; height: 14px; }
+  .chip.active {
+    background: var(--text-dark);
+    border-color: var(--text-dark);
+    color: var(--bg-main);
+  }
+  .chip.active input { accent-color: var(--bg-main); }
 
-  .orf-sync-box {
-    background: rgba(76, 154, 255, 0.08);
-    border: 1px dashed rgba(76, 154, 255, 0.45);
-    border-radius: 9px;
-    padding: 10px;
+  .sync-box {
+    background: var(--bg-main);
+    border: 1px dashed var(--text-muted);
+    border-radius: 8px;
+    padding: 9px 10px;
     font-size: 12px;
-    color: #cde0ff;
+    color: var(--text-dark);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     margin-bottom: 10px;
   }
+  .divider-line {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 10px 0;
+  }
+
+  .status-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--text-dark);
+    color: var(--bg-main);
+  }
+  .status-pill.empty {
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
   .raw-inspector {
-    max-height: 170px;
+    max-height: 160px;
     overflow-y: auto;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 11px;
-    background: #0c0f15;
-    border-radius: 7px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
     padding: 9px;
-    color: #9eb0cc;
-    line-height: 1.5;
+    color: var(--text-muted);
+    line-height: 1.55;
     white-space: pre-wrap;
     word-break: break-all;
   }
-  .status-pill {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 99px;
-    background: rgba(52, 211, 153, 0.15);
-    color: var(--success);
-  }
-  .status-pill.empty { background: rgba(139, 149, 167, 0.15); color: var(--muted); }
-  .export-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .hint-text { font-size: 11.5px; color: var(--muted); line-height: 1.5; margin-top: 8px; }
 
-  /* Toast notification */
+  .export-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .hint-text { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; margin-top: 8px; }
+
   .toast {
     position: fixed;
     left: 50%;
     bottom: calc(20px + var(--safe-bottom));
-    transform: translateX(-50%) translateY(20px);
-    background: rgba(20, 25, 36, 0.96);
-    border: 1px solid #39465e;
-    color: #fff;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--text-dark);
+    color: var(--bg-main);
     padding: 10px 16px;
     border-radius: 99px;
     font-size: 12.5px;
     font-weight: 500;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.18s ease, transform 0.18s ease;
     z-index: 100;
     max-width: 90vw;
     text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* Mobile / iPhone Layout */
-  .desktop-only { display: inline-flex; }
-  @media (max-width: 900px) {
-    .desktop-only { display: none !important; }
-    .brand-badge { display: none; }
-    .workspace { flex-direction: column; }
-    .stage {
-      flex: none;
-      height: 41dvh;
-      min-height: 210px;
-      transition: height 0.2s ease;
-    }
-    .stage.expanded { height: 68dvh; }
-    .stage-expand-btn { display: inline-flex; }
-    .canvas-wrap { padding: 10px; }
-    .queue-bar { height: 56px; }
-    .thumb-item { height: 42px; min-width: 42px; }
-    .controls-shell {
-      width: 100%;
-      flex: 1;
-      border-left: none;
-    }
-    .mobile-tabs { display: grid; }
-    /* Hide inactive tab sections on mobile */
-    .tab-pane { display: none; }
-    .tab-pane.active { display: flex; flex-direction: column; gap: 12px; }
-    /* Prevent iOS Safari input auto-zoom */
-    input[type="text"], select { font-size: 16px; padding: 8px 10px; }
+  /* iPad / Landscape adaptive layout */
+  @media (min-width: 920px) {
+    .workspace { flex-direction: row; }
+    .stage { flex: 1; height: auto !important; }
+    .stage-expand-btn { display: none; }
+    .controls-shell { width: 380px; flex: none; border-left: 1px solid var(--border); }
+    .mobile-tabs { display: none; }
+    .tab-pane { display: flex !important; flex-direction: column; gap: 12px; margin-bottom: 12px; }
   }
 </style>
 </head>
@@ -378,127 +441,125 @@
 
 <header>
   <div class="brand">
-    <span>E-M1X EXIF</span>
-    <span class="brand-badge">Field Sensor</span>
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>Photo Frames</span>
   </div>
   <div class="header-actions">
     <input type="file" id="fileInput" accept="image/*" multiple hidden />
-    <input type="file" id="exifSyncInput" accept=".orf,.ORF,image/jpeg,image/webp,image/png,*/*" hidden />
-    <button id="btnAddFiles">+ 사진</button>
-    <button id="btnSample" class="desktop-only">E-M1X 샘플</button>
-    <button id="btnShareOrSave" class="primary" disabled>저장 / 공유</button>
-    <button id="btnDownloadAll" class="success desktop-only" disabled>전체 저장</button>
+    <input type="file" id="exifSyncInput" accept=".orf,.ORF,.dng,.DNG,image/jpeg,image/webp,image/png,*/*" hidden />
+    <select id="langSelect" class="lang-select" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="ko">한국어</option>
+      <option value="ja">日本語</option>
+    </select>
+    <button id="btnAddFiles" data-i18n="addPhotos">+ Photos</button>
+    <button id="btnShareOrSave" class="primary" disabled data-i18n="saveShare">Save / Share</button>
   </div>
 </header>
 
 <div class="workspace">
-  <!-- Preview Stage -->
   <div class="stage" id="stageDrop">
     <div class="canvas-wrap">
       <div class="dropzone" id="dropzone">
-        <h2>E-M1X 사진을 선택하세요</h2>
-        <p>
-          GPS · 기압(hPa) · 나침반 · 고도 · 온도 · 기울기(P/R) 자동 추출<br />
-          아이폰은 <strong>「파일 선택」</strong>으로 불러오면 원본 센서 태그가 유지됩니다.
-        </p>
+        <h2 data-i18n="dropTitle">Select photos</h2>
+        <p data-i18n="dropDesc">Records EXIF metadata including environmental sensor data (GPS, pressure, compass, altitude, temperature, tilt) onto photo frames.</p>
         <div class="dropzone-actions">
-          <button type="button" class="primary" id="btnDropAdd">사진 / 파일 선택</button>
-          <button type="button" id="btnDropSample">E-M1X 샘플 체험</button>
+          <button type="button" class="primary" id="btnDropAdd" data-i18n="btnDropAdd">Select Photos</button>
+          <button type="button" id="btnDropSample" data-i18n="btnDropSample">Load Sample</button>
         </div>
       </div>
       <canvas id="previewCanvas"></canvas>
-      <button type="button" class="stage-expand-btn" id="btnToggleExpand">크게 보기</button>
+      <button type="button" class="stage-expand-btn" id="btnToggleExpand" data-i18n="expand">Expand</button>
     </div>
     <div class="queue-bar" id="queueBar"></div>
   </div>
 
-  <!-- Controls Panel -->
   <aside class="controls-shell">
     <nav class="mobile-tabs" id="mobileTabs">
-      <button type="button" class="tab-btn active" data-tab="frame">프레임</button>
-      <button type="button" class="tab-btn" data-tab="sensor">필드센서</button>
-      <button type="button" class="tab-btn" data-tab="edit">EXIF편집</button>
-      <button type="button" class="tab-btn" data-tab="export">저장·로그</button>
+      <button type="button" class="tab-btn active" data-tab="frame" data-i18n="tabFrame">Frame</button>
+      <button type="button" class="tab-btn" data-tab="sensor" data-i18n="tabSensor">Sensors</button>
+      <button type="button" class="tab-btn" data-tab="edit" data-i18n="tabEdit">Edit</button>
+      <button type="button" class="tab-btn" data-tab="export" data-i18n="tabExport">Export</button>
     </nav>
 
     <div class="sidebar-scroll">
-      <!-- Tab 1: Frame Style -->
+      <!-- Tab 1: Frame -->
       <div class="tab-pane active" data-pane="frame">
         <div class="section">
-          <div class="section-title">프레임 & 레이아웃</div>
-          <div class="grid-2" style="margin-bottom:8px;">
+          <div class="section-title" data-i18n="secFrame">Frame & Layout</div>
+          <div class="grid-2" style="margin-bottom:9px;">
             <div class="field">
-              <label>테마 스타일</label>
+              <label data-i18n="lblTheme">Theme</label>
               <select id="optTheme">
-                <option value="blur">Blur Glass (기본)</option>
+                <option value="warm" selected>Warm Film Paper</option>
+                <option value="blur">Blur Glass</option>
                 <option value="dark">Dark Gallery</option>
                 <option value="white">White Gallery</option>
-                <option value="warm">Warm Film Paper</option>
               </select>
             </div>
             <div class="field">
-              <label>하단 정렬</label>
+              <label data-i18n="lblAlign">Alignment</label>
               <select id="optAlign">
-                <option value="auto">자동 (가로:좌우/세로:중앙)</option>
-                <option value="split">좌우 분할</option>
-                <option value="center">중앙 정렬</option>
+                <option value="auto" data-i18n="alignAuto">Auto</option>
+                <option value="split" data-i18n="alignSplit">Split</option>
+                <option value="center" data-i18n="alignCenter">Centered</option>
               </select>
             </div>
           </div>
 
-          <div class="grid-2" style="margin-bottom:8px;">
+          <div class="grid-2" style="margin-bottom:9px;">
             <div class="field">
-              <label>여백 크기 <span id="valPad">7%</span></label>
+              <label><span data-i18n="lblPadding">Margin</span> <span id="valPad">7%</span></label>
               <input type="range" id="optPadding" min="3" max="14" value="7" step="0.5" />
             </div>
             <div class="field">
-              <label>필름 그레인 <span id="valGrain">8%</span></label>
+              <label><span data-i18n="lblGrain">Film Grain</span> <span id="valGrain">8%</span></label>
               <input type="range" id="optGrain" min="0" max="25" value="8" step="1" />
             </div>
           </div>
 
           <div class="toggle-list">
-            <label class="chip"><input type="checkbox" id="optHistogram" checked /> 상단 히스토그램</label>
-            <label class="chip"><input type="checkbox" id="optShadow" checked /> 사진 그림자</label>
-            <label class="chip"><input type="checkbox" id="optFocal" checked /> 초점거리</label>
-            <label class="chip"><input type="checkbox" id="optDate" /> 촬영일시</label>
+            <label class="chip"><input type="checkbox" id="optHistogram" checked /> <span data-i18n="chkHistogram">Histogram</span></label>
+            <label class="chip"><input type="checkbox" id="optShadow" checked /> <span data-i18n="chkShadow">Shadow</span></label>
+            <label class="chip"><input type="checkbox" id="optFocal" checked /> <span data-i18n="chkFocal">Focal Length</span></label>
+            <label class="chip"><input type="checkbox" id="optDate" /> <span data-i18n="chkDate">Date & Time</span></label>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: Field Sensor -->
+      <!-- Tab 2: Sensors -->
       <div class="tab-pane" data-pane="sensor">
         <div class="section">
           <div class="section-title">
-            <span>E-M1X 필드 센서 표시</span>
-            <span class="status-pill empty" id="sensorBadge">대기 중</span>
+            <span data-i18n="secSensor">Environmental Sensors</span>
+            <span class="status-pill empty" id="sensorBadge">Waiting</span>
           </div>
 
-          <div class="orf-sync-box">
-            <span>보정본에 기압·나침반이 빠졌나요?</span>
-            <button type="button" id="btnSyncOrf" style="padding:5px 9px; font-size:11.5px;">ORF/원본 동기화</button>
+          <div class="sync-box">
+            <span data-i18n="syncPrompt">Missing sensor EXIF on edited photo?</span>
+            <button type="button" id="btnSyncOrf" style="padding:5px 9px; font-size:11.5px;" data-i18n="btnSync">Sync RAW</button>
           </div>
 
           <div class="toggle-list" style="margin-bottom:10px;">
-            <label class="chip"><input type="checkbox" id="showGps" checked /> GPS 좌표</label>
-            <label class="chip"><input type="checkbox" id="showAlt" checked /> 고도(m)</label>
-            <label class="chip"><input type="checkbox" id="showPressure" checked /> 기압(hPa)</label>
-            <label class="chip"><input type="checkbox" id="showCompass" checked /> 나침반</label>
-            <label class="chip"><input type="checkbox" id="showTemp" checked /> 온도(°C)</label>
-            <label class="chip"><input type="checkbox" id="showLevel" checked /> 기울기(P/R)</label>
+            <label class="chip"><input type="checkbox" id="showGps" checked /> <span data-i18n="chkGps">GPS</span></label>
+            <label class="chip"><input type="checkbox" id="showAlt" checked /> <span data-i18n="chkAlt">Altitude</span></label>
+            <label class="chip"><input type="checkbox" id="showPressure" checked /> <span data-i18n="chkPressure">Pressure</span></label>
+            <label class="chip"><input type="checkbox" id="showCompass" checked /> <span data-i18n="chkCompass">Compass</span></label>
+            <label class="chip"><input type="checkbox" id="showTemp" checked /> <span data-i18n="chkTemp">Temp</span></label>
+            <label class="chip"><input type="checkbox" id="showLevel" checked /> <span data-i18n="chkLevel">Tilt (P/R)</span></label>
           </div>
 
           <div class="grid-2">
             <div class="field">
-              <label>GPS 표기 형식</label>
+              <label data-i18n="lblGpsFmt">GPS Format</label>
               <select id="optGpsFormat">
-                <option value="dms">도분초 (35°09'32"N)</option>
-                <option value="dec">십진수 (35.1589°N)</option>
-                <option value="short">약식 (35.16°N, 129.16°E)</option>
+                <option value="dms" data-i18n="gpsDms">DMS (35°09'32"N)</option>
+                <option value="dec" data-i18n="gpsDec">Decimal (35.1589°N)</option>
+                <option value="short" data-i18n="gpsShort">Short (35.16°N)</option>
               </select>
             </div>
             <div class="field">
-              <label>기압 단위</label>
+              <label data-i18n="lblPressUnit">Pressure Unit</label>
               <select id="optPressureUnit">
                 <option value="hPa">hPa (1013.2 hPa)</option>
                 <option value="kPa">kPa (101.32 kPa)</option>
@@ -508,83 +569,81 @@
         </div>
       </div>
 
-      <!-- Tab 3: Manual Edit -->
+      <!-- Tab 3: Edit -->
       <div class="tab-pane" data-pane="edit">
         <div class="section">
-          <div class="section-title">EXIF & 환경 정보 직접 수정</div>
+          <div class="section-title" data-i18n="secEdit">Edit EXIF & Sensors</div>
           <div class="grid-2">
-            <div class="field"><label>제조사</label><input type="text" id="edMake" placeholder="OLYMPUS" /></div>
-            <div class="field"><label>모델</label><input type="text" id="edModel" placeholder="E-M1X" /></div>
+            <div class="field"><label data-i18n="edMake">Make</label><input type="text" id="edMake" /></div>
+            <div class="field"><label data-i18n="edModel">Model</label><input type="text" id="edModel" /></div>
           </div>
-          <div class="field"><label>렌즈</label><input type="text" id="edLens" placeholder="M.ZUIKO DIGITAL ED 12-40mm F2.8 PRO" /></div>
+          <div class="field"><label data-i18n="edLens">Lens</label><input type="text" id="edLens" /></div>
           <div class="grid-3">
-            <div class="field"><label>조리개</label><input type="text" id="edAperture" placeholder="f/2.8" /></div>
-            <div class="field"><label>셔터</label><input type="text" id="edShutter" placeholder="1/500s" /></div>
-            <div class="field"><label>ISO</label><input type="text" id="edIso" placeholder="ISO 200" /></div>
+            <div class="field"><label data-i18n="edAperture">Aperture</label><input type="text" id="edAperture" /></div>
+            <div class="field"><label data-i18n="edShutter">Shutter</label><input type="text" id="edShutter" /></div>
+            <div class="field"><label data-i18n="edIso">ISO</label><input type="text" id="edIso" /></div>
           </div>
           <div class="grid-2">
-            <div class="field"><label>초점거리</label><input type="text" id="edFocal" placeholder="25mm" /></div>
-            <div class="field"><label>촬영일시</label><input type="text" id="edDate" placeholder="2026.12.11 16:42" /></div>
+            <div class="field"><label data-i18n="edFocal">Focal Length</label><input type="text" id="edFocal" /></div>
+            <div class="field"><label data-i18n="edDate">Date & Time</label><input type="text" id="edDate" /></div>
           </div>
-          <hr style="border:none; border-top:1px solid var(--border); margin:10px 0;" />
+          <hr class="divider-line" />
           <div class="grid-2">
-            <div class="field"><label>위도 (Lat)</label><input type="text" id="edLat" inputmode="decimal" placeholder="35.15869" /></div>
-            <div class="field"><label>경도 (Lon)</label><input type="text" id="edLon" inputmode="decimal" placeholder="129.16038" /></div>
-          </div>
-          <div class="grid-3">
-            <div class="field"><label>고도 (m)</label><input type="text" id="edAlt" inputmode="decimal" placeholder="142" /></div>
-            <div class="field"><label>기압 (hPa)</label><input type="text" id="edPressure" inputmode="decimal" placeholder="1014.6" /></div>
-            <div class="field"><label>온도 (°C)</label><input type="text" id="edTemp" inputmode="decimal" placeholder="18.4" /></div>
+            <div class="field"><label data-i18n="edLat">Latitude</label><input type="text" id="edLat" inputmode="decimal" /></div>
+            <div class="field"><label data-i18n="edLon">Longitude</label><input type="text" id="edLon" inputmode="decimal" /></div>
           </div>
           <div class="grid-3">
-            <div class="field"><label>나침반 (°)</label><input type="text" id="edCompass" inputmode="decimal" placeholder="42.5" /></div>
-            <div class="field"><label>Pitch (°)</label><input type="text" id="edPitch" placeholder="+1.8" /></div>
-            <div class="field"><label>Roll (°)</label><input type="text" id="edRoll" placeholder="-0.4" /></div>
+            <div class="field"><label data-i18n="edAlt">Altitude (m)</label><input type="text" id="edAlt" inputmode="decimal" /></div>
+            <div class="field"><label data-i18n="edPressure">Pressure (hPa)</label><input type="text" id="edPressure" inputmode="decimal" /></div>
+            <div class="field"><label data-i18n="edTemp">Temp (°C)</label><input type="text" id="edTemp" inputmode="decimal" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label data-i18n="edCompass">Compass (°)</label><input type="text" id="edCompass" inputmode="decimal" /></div>
+            <div class="field"><label data-i18n="edPitch">Pitch (°)</label><input type="text" id="edPitch" /></div>
+            <div class="field"><label data-i18n="edRoll">Roll (°)</label><input type="text" id="edRoll" /></div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 4: Export & Raw Log -->
+      <!-- Tab 4: Export & Log -->
       <div class="tab-pane" data-pane="export">
         <div class="section">
-          <div class="section-title">포맷 변환 & 저장</div>
-          <div class="grid-2" style="margin-bottom:8px;">
+          <div class="section-title" data-i18n="secExport">Convert & Export</div>
+          <div class="grid-2" style="margin-bottom:9px;">
             <div class="field">
-              <label>출력 포맷</label>
+              <label data-i18n="lblFormat">Format</label>
               <select id="optFormat">
-                <option value="image/jpeg">JPEG (.jpg · 사진앱 추천)</option>
+                <option value="image/jpeg">JPEG (.jpg)</option>
                 <option value="image/webp">WebP (.webp)</option>
-                <option value="image/png">PNG (.png · 무손실)</option>
+                <option value="image/png">PNG (.png)</option>
               </select>
             </div>
             <div class="field">
-              <label>긴 변 최대 해상도</label>
+              <label data-i18n="lblMaxSize">Max Long Edge</label>
               <select id="optMaxSize">
-                <option value="0">원본 크기 (iOS 최대 3600px)</option>
+                <option value="0" data-i18n="sizeOrig">Original (iOS max 3600px)</option>
                 <option value="3000">3000 px</option>
-                <option value="2400" selected>2400 px (추천)</option>
+                <option value="2400" selected>2400 px</option>
                 <option value="1920">1920 px</option>
                 <option value="1440">1440 px</option>
               </select>
             </div>
           </div>
           <div class="field">
-            <label>압축 품질 (JPEG / WebP) <span id="valQuality">92%</span></label>
+            <label><span data-i18n="lblQuality">Quality</span> <span id="valQuality">92%</span></label>
             <input type="range" id="optQuality" min="60" max="100" value="92" />
           </div>
           <div class="export-btns">
-            <button type="button" class="primary" id="btnSharePane" disabled>공유 / 사진 앱 저장</button>
-            <button type="button" id="btnDownloadPane" disabled>파일로 다운로드</button>
+            <button type="button" class="primary" id="btnSharePane" disabled data-i18n="saveShare">Save / Share</button>
+            <button type="button" id="btnDownloadPane" disabled data-i18n="btnDownload">Download File</button>
           </div>
-          <button type="button" class="success" id="btnDownloadAllPane" style="width:100%; margin-top:8px;" disabled>대기열 전체 파일 저장</button>
-          <p class="hint-text" id="formatHint">
-            아이폰에서는 「공유 / 사진 앱 저장」을 누른 뒤 공유 시트에서 <strong>이미지 저장</strong>을 선택하면 사진 앱에 바로 들어갑니다.
-          </p>
+          <button type="button" class="secondary" id="btnDownloadAllPane" style="width:100%; margin-top:8px;" disabled data-i18n="saveAll">Save All</button>
+          <p class="hint-text" data-i18n="exportHint">On iPhone, tap "Save / Share" and select "Save Image" to save directly to Photos.</p>
         </div>
 
         <div class="section">
-          <div class="section-title">파싱된 원본 EXIF / MakerNote 로그</div>
-          <div class="raw-inspector" id="rawLog">사진을 불러오면 추출된 표준 EXIF / Exif 2.31 / GPS / Olympus MakerNote 태그가 여기에 표시됩니다.</div>
+          <div class="section-title" data-i18n="secLog">EXIF & Sensor Log</div>
+          <div class="raw-inspector" id="rawLog"></div>
         </div>
       </div>
     </div>
@@ -595,37 +654,155 @@
 
 <script>
 /* ============================================================================
- * 0. iOS Detection, PWA Home Screen Icon, Service Worker & Toast
+ * 0. Multi-language (Default: English / Switchable: Korean, Japanese)
+ * ============================================================================ */
+const I18N = {
+  en: {
+    addPhotos: '+ Photos', saveShare: 'Save / Share', saveAll: 'Save All', btnDownload: 'Download File',
+    dropTitle: 'Select photos',
+    dropDesc: 'Records EXIF metadata including environmental sensor data (GPS, pressure, compass, altitude, temperature, tilt) onto photo frames.',
+    btnDropAdd: 'Select Photos', btnDropSample: 'Load Sample',
+    expand: 'Expand', collapse: 'Shrink',
+    tabFrame: 'Frame', tabSensor: 'Sensors', tabEdit: 'Edit', tabExport: 'Export',
+    secFrame: 'Frame & Layout', lblTheme: 'Theme', lblAlign: 'Alignment',
+    alignAuto: 'Auto', alignSplit: 'Split', alignCenter: 'Centered',
+    lblPadding: 'Margin', lblGrain: 'Film Grain',
+    chkHistogram: 'Histogram', chkShadow: 'Shadow', chkFocal: 'Focal Length', chkDate: 'Date & Time',
+    secSensor: 'Environmental Sensors', badgeWait: 'Waiting', badgeNone: 'No Sensors', badgeCount: '{n} Detected',
+    syncPrompt: 'Missing sensor EXIF on edited photo?', btnSync: 'Sync RAW',
+    chkGps: 'GPS', chkAlt: 'Altitude', chkPressure: 'Pressure', chkCompass: 'Compass', chkTemp: 'Temp', chkLevel: 'Tilt (P/R)',
+    lblGpsFmt: 'GPS Format', gpsDms: 'DMS (35°09\'32"N)', gpsDec: 'Decimal (35.1589°N)', gpsShort: 'Short (35.16°N)',
+    lblPressUnit: 'Pressure Unit',
+    secEdit: 'Edit EXIF & Sensors', edMake: 'Make', edModel: 'Model', edLens: 'Lens',
+    edAperture: 'Aperture', edShutter: 'Shutter', edIso: 'ISO', edFocal: 'Focal Length', edDate: 'Date & Time',
+    edLat: 'Latitude', edLon: 'Longitude', edAlt: 'Altitude (m)', edPressure: 'Pressure (hPa)',
+    edTemp: 'Temp (°C)', edCompass: 'Compass (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
+    secExport: 'Convert & Export', lblFormat: 'Format', lblMaxSize: 'Max Long Edge', sizeOrig: 'Original (iOS max 3600px)', lblQuality: 'Quality',
+    exportHint: 'On iPhone, tap "Save / Share" and select "Save Image" to save directly to Photos.',
+    secLog: 'EXIF & Sensor Log',
+    logEmpty: 'Load a photo to inspect parsed EXIF, GPS, and environmental sensor tags.',
+    toastLoaded: 'Loaded {n} photo(s).',
+    toastNeedPhoto: 'Load a photo first before syncing EXIF.',
+    toastSynced: 'Synced EXIF & sensor data from {name}.',
+    toastSyncNone: 'No EXIF tags found in selected file.',
+    toastSample: 'Sample photo loaded.',
+    toastSaved: 'Saved: {name}',
+    toastWebpLoad: 'Loading WebP encoder for Safari…',
+    toastWebpOffline: 'WebP encoding requires network on Safari. Saved as JPEG.'
+  },
+  ko: {
+    addPhotos: '+ 사진', saveShare: '저장 / 공유', saveAll: '전체 저장', btnDownload: '파일 다운로드',
+    dropTitle: '사진을 선택하세요',
+    dropDesc: '환경 센서 정보(GPS, 기압, 나침반, 고도, 온도, 기울기)를 포함한 EXIF 데이터를 프레임에 기록합니다.',
+    btnDropAdd: '사진 / 파일 선택', btnDropSample: '샘플 체험',
+    expand: '크게 보기', collapse: '원래 크기',
+    tabFrame: '프레임', tabSensor: '센서', tabEdit: '편집', tabExport: '저장·로그',
+    secFrame: '프레임 & 레이아웃', lblTheme: '테마', lblAlign: '하단 정렬',
+    alignAuto: '자동', alignSplit: '좌우 분할', alignCenter: '중앙 정렬',
+    lblPadding: '여백', lblGrain: '필름 그레인',
+    chkHistogram: '히스토그램', chkShadow: '그림자', chkFocal: '초점거리', chkDate: '촬영일시',
+    secSensor: '환경 센서 정보', badgeWait: '대기 중', badgeNone: '센서 없음', badgeCount: '센서 {n}종 감지',
+    syncPrompt: '보정본에 센서 EXIF가 빠졌나요?', btnSync: '원본 RAW 동기화',
+    chkGps: 'GPS 좌표', chkAlt: '고도', chkPressure: '기압', chkCompass: '나침반', chkTemp: '온도', chkLevel: '기울기(P/R)',
+    lblGpsFmt: 'GPS 표기', gpsDms: '도분초 (35°09\'32"N)', gpsDec: '십진수 (35.1589°N)', gpsShort: '약식 (35.16°N)',
+    lblPressUnit: '기압 단위',
+    secEdit: 'EXIF & 센서 수정', edMake: '제조사', edModel: '모델', edLens: '렌즈',
+    edAperture: '조리개', edShutter: '셔터', edIso: 'ISO', edFocal: '초점거리', edDate: '촬영일시',
+    edLat: '위도', edLon: '경도', edAlt: '고도 (m)', edPressure: '기압 (hPa)',
+    edTemp: '온도 (°C)', edCompass: '나침반 (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
+    secExport: '포맷 변환 & 저장', lblFormat: '출력 포맷', lblMaxSize: '최대 해상도', sizeOrig: '원본 (iOS 최대 3600px)', lblQuality: '품질',
+    exportHint: '아이폰에서는 「저장 / 공유」 후 공유 시트에서 「이미지 저장」을 선택하면 사진 앱에 바로 저장됩니다.',
+    secLog: 'EXIF / 센서 파싱 로그',
+    logEmpty: '사진을 불러오면 추출된 EXIF, GPS 및 환경 센서 태그가 표시됩니다.',
+    toastLoaded: '{n}장의 사진을 불러왔습니다.',
+    toastNeedPhoto: '먼저 사진을 불러온 뒤 동기화하세요.',
+    toastSynced: '{name}에서 EXIF 및 센서 정보를 동기화했습니다.',
+    toastSyncNone: '선택한 파일에서 EXIF 태그를 찾지 못했습니다.',
+    toastSample: '샘플 사진을 불러왔습니다.',
+    toastSaved: '저장 완료: {name}',
+    toastWebpLoad: 'Safari용 WebP 인코더 불러오는 중…',
+    toastWebpOffline: '오프라인에서는 Safari WebP 변환이 불가해 JPEG로 저장합니다.'
+  },
+  ja: {
+    addPhotos: '+ 写真', saveShare: '保存・共有', saveAll: '一括保存', btnDownload: 'ファイル保存',
+    dropTitle: '写真を選択してください',
+    dropDesc: '環境センサー情報（GPS・気圧・コンパス・高度・気温・傾き）を含むEXIFデータをフレームに記録します。',
+    btnDropAdd: '写真・ファイル選択', btnDropSample: 'サンプルを試す',
+    expand: '拡大', collapse: '戻す',
+    tabFrame: 'フレーム', tabSensor: 'センサー', tabEdit: '編集', tabExport: '保存・ログ',
+    secFrame: 'フレーム・レイアウト', lblTheme: 'テーマ', lblAlign: '配置',
+    alignAuto: '自動', alignSplit: '左右分割', alignCenter: '中央揃え',
+    lblPadding: '余白', lblGrain: 'グレイン',
+    chkHistogram: 'ヒストグラム', chkShadow: 'シャドウ', chkFocal: '焦点距離', chkDate: '撮影日時',
+    secSensor: '環境センサー', badgeWait: '待機中', badgeNone: 'センサーなし', badgeCount: '{n}種検出',
+    syncPrompt: '現像済み写真にセンサー情報がありませんか？', btnSync: 'RAW同期',
+    chkGps: 'GPS座標', chkAlt: '高度', chkPressure: '気圧', chkCompass: 'コンパス', chkTemp: '気温', chkLevel: '傾き(P/R)',
+    lblGpsFmt: 'GPS表記', gpsDms: '度分秒 (35°09\'32"N)', gpsDec: '10進数 (35.1589°N)', gpsShort: '簡易 (35.16°N)',
+    lblPressUnit: '気圧単位',
+    secEdit: 'EXIF・センサー編集', edMake: 'メーカー', edModel: 'モデル', edLens: 'レンズ',
+    edAperture: '絞り', edShutter: 'シャッター', edIso: 'ISO', edFocal: '焦点距離', edDate: '撮影日時',
+    edLat: '緯度', edLon: '経度', edAlt: '高度 (m)', edPressure: '気圧 (hPa)',
+    edTemp: '気温 (°C)', edCompass: '方位 (°)', edPitch: 'ピッチ (°)', edRoll: 'ロール (°)',
+    secExport: '形式変換・保存', lblFormat: '出力形式', lblMaxSize: '最大解像度', sizeOrig: 'オリジナル (iOS最大3600px)', lblQuality: '画質',
+    exportHint: 'iPhoneでは「保存・共有」から「画像を保存」を選ぶと写真アプリに直接保存されます。',
+    secLog: 'EXIF・センサーログ',
+    logEmpty: '写真を読み込むと抽出されたEXIF・GPS・環境センサータグが表示されます。',
+    toastLoaded: '{n}枚の写真を読み込みました。',
+    toastNeedPhoto: '先に写真を読み込んでから同期してください。',
+    toastSynced: '{name}からEXIF・センサー情報を同期しました。',
+    toastSyncNone: '選択したファイルにEXIFタグが見つかりませんでした。',
+    toastSample: 'サンプル写真を読み込みました。',
+    toastSaved: '保存完了: {name}',
+    toastWebpLoad: 'Safari用WebPエンコーダーを読み込み中…',
+    toastWebpOffline: 'オフラインではSafariのWebP変換ができないためJPEGで保存します。'
+  }
+};
+
+let currentLang = localStorage.getItem('photoFramesLang') || 'en';
+if (!I18N[currentLang]) currentLang = 'en';
+
+function t(key, vars = {}) {
+  let s = (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+  Object.keys(vars).forEach(k => { s = s.replace(`{${k}}`, vars[k]); });
+  return s;
+}
+
+function applyLanguage(lang) {
+  currentLang = I18N[lang] ? lang : 'en';
+  localStorage.setItem('photoFramesLang', currentLang);
+  document.documentElement.lang = currentLang;
+  document.getElementById('langSelect').value = currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  const expanded = document.getElementById('stageDrop').classList.contains('expanded');
+  document.getElementById('btnToggleExpand').textContent = t(expanded ? 'collapse' : 'expand');
+  updateSensorBadge();
+  if (state.activeIdx < 0) document.getElementById('rawLog').textContent = t('logEmpty');
+}
+
+/* ============================================================================
+ * 1. iOS Detection, Flat Minimal Home Screen Icon, Service Worker & Toast
  * ============================================================================ */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 const supportsNativeWebP = (() => {
   try {
-    const c = document.createElement('canvas');
-    c.width = 1; c.height = 1;
+    const c = document.createElement('canvas'); c.width = 1; c.height = 1;
     return c.toDataURL('image/webp').startsWith('data:image/webp');
   } catch { return false; }
 })();
 
-// Dynamically generate crisp 180x180 PNG apple-touch-icon for iOS Home Screen
 (function injectAppleTouchIcon() {
   try {
-    const c = document.createElement('canvas');
-    c.width = 180; c.height = 180;
+    const c = document.createElement('canvas'); c.width = 180; c.height = 180;
     const ctx = c.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 180, 180);
-    bg.addColorStop(0, '#182234');
-    bg.addColorStop(1, '#0b0e14');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 180, 180);
-    ctx.strokeStyle = '#4c9aff';
-    ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.arc(90, 90, 52, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#ff5a5f';
-    ctx.beginPath(); ctx.moveTo(90, 46); ctx.lineTo(102, 90); ctx.lineTo(78, 90); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#eef1f6';
-    ctx.beginPath(); ctx.moveTo(90, 134); ctx.lineTo(102, 90); ctx.lineTo(78, 90); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#181715'; ctx.fillRect(0, 0, 180, 180);
+    ctx.fillStyle = '#F3F2EE'; ctx.fillRect(32, 26, 116, 128);
+    ctx.fillStyle = '#636059'; ctx.fillRect(44, 38, 92, 82);
+    ctx.fillStyle = '#181715'; ctx.fillRect(44, 132, 54, 6);
+    ctx.fillStyle = '#C7C4BC'; ctx.fillRect(108, 132, 28, 6);
     const link = document.createElement('link');
     link.rel = 'apple-touch-icon';
     link.href = c.toDataURL('image/png');
@@ -633,7 +810,6 @@ const supportsNativeWebP = (() => {
   } catch {}
 })();
 
-// Register Offline Service Worker (GitHub Pages HTTPS)
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -641,7 +817,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 }
 
 let toastTimer = null;
-function showToast(msg, duration = 2600) {
+function showToast(msg, duration = 2500) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.classList.add('show');
@@ -650,7 +826,7 @@ function showToast(msg, duration = 2600) {
 }
 
 /* ============================================================================
- * 1. Binary EXIF + Exif 2.31 Environmental + GPS + Olympus MakerNote Parser
+ * 2. Binary EXIF + Exif 2.31 Environmental + GPS + MakerNote Parser
  * ============================================================================ */
 const ExifParser = (() => {
   function getAscii(view, offset, length) {
@@ -672,7 +848,7 @@ const ExifParser = (() => {
     if (sig2 === 'II' || sig2 === 'MM') {
       const magic = view.getUint16(2, sig2 === 'II');
       if (magic === 42 || magic === 0x4F52 || magic === 0x524F || magic === 0x5352) {
-        return { tiffStart: 0, format: magic === 42 ? 'TIFF' : 'ORF' };
+        return { tiffStart: 0, format: magic === 42 ? 'TIFF/RAW' : 'ORF' };
       }
     }
 
@@ -697,8 +873,7 @@ const ExifParser = (() => {
       let offset = 8;
       while (offset + 8 < view.byteLength) {
         const len = view.getUint32(offset, false);
-        const type = getAscii(view, offset + 4, 4);
-        if (type === 'eXIf') return { tiffStart: offset + 8, format: 'PNG' };
+        if (getAscii(view, offset + 4, 4) === 'eXIf') return { tiffStart: offset + 8, format: 'PNG' };
         offset += 12 + len;
       }
     }
@@ -706,14 +881,14 @@ const ExifParser = (() => {
     if (getAscii(view, 0, 4) === 'RIFF' && getAscii(view, 8, 4) === 'WEBP') {
       let offset = 12;
       while (offset + 8 < view.byteLength) {
-        const chunkType = getAscii(view, offset, 4);
-        const chunkSize = view.getUint32(offset + 4, true);
-        if (chunkType === 'EXIF') {
+        const type = getAscii(view, offset, 4);
+        const size = view.getUint32(offset + 4, true);
+        if (type === 'EXIF') {
           let start = offset + 8;
           if (getAscii(view, start, 4) === 'Exif') start += 6;
           return { tiffStart: start, format: 'WebP' };
         }
-        offset += 8 + chunkSize + (chunkSize % 2);
+        offset += 8 + size + (size % 2);
       }
     }
     return null;
@@ -726,10 +901,7 @@ const ExifParser = (() => {
     const count = view.getUint32(entryOffset + 4, le);
     const unitSize = TYPE_SIZES[type] || 1;
     const byteCount = count * unitSize;
-    const valueOffset = byteCount <= 4
-      ? entryOffset + 8
-      : tiffBase + view.getUint32(entryOffset + 8, le);
-
+    const valueOffset = byteCount <= 4 ? entryOffset + 8 : tiffBase + view.getUint32(entryOffset + 8, le);
     if (valueOffset < 0 || valueOffset + byteCount > view.byteLength) return null;
     if (type === 2) return getAscii(view, valueOffset, count);
     if (type === 7) return { offset: valueOffset, length: count };
@@ -751,8 +923,7 @@ const ExifParser = (() => {
         case 9: vals.push(view.getInt32(p, le)); break;
         case 10: {
           const n = view.getInt32(p, le), d = view.getInt32(p + 4, le);
-          if (d === 0 || n === 0x7FFFFFFF || n === -2147483648) vals.push(null);
-          else vals.push(n / d);
+          vals.push((d === 0 || n === 0x7FFFFFFF || n === -2147483648) ? null : n / d);
           break;
         }
         default: vals.push(view.getUint8(p));
@@ -777,7 +948,6 @@ const ExifParser = (() => {
   function parseOlympusMakerNote(view, mnOffset, mnLen, tiffStart, rawLog) {
     const out = {};
     if (!mnOffset || mnLen < 16 || mnOffset + mnLen > view.byteLength) return out;
-
     const head = getAscii(view, mnOffset, 8);
     let ifdStart = -1, baseOffset = mnOffset, le = true;
 
@@ -787,16 +957,18 @@ const ExifParser = (() => {
         le = (endianTag === 'II');
         ifdStart = mnOffset + 12;
         baseOffset = mnOffset;
-        rawLog.push(`[MakerNote] Olympus Type2 (${endianTag})`);
+        rawLog.push(`[MakerNote] Type2 (${endianTag})`);
       } else {
         ifdStart = mnOffset + 8;
         baseOffset = tiffStart;
-        rawLog.push(`[MakerNote] Olympus Type1`);
+        rawLog.push(`[MakerNote] Type1`);
       }
     } else if (head.startsWith('OLYMP')) {
       ifdStart = mnOffset + 8;
       baseOffset = tiffStart;
-    } else return out;
+    } else {
+      return out;
+    }
 
     const mnIfd = readIFD(view, ifdStart, baseOffset, le);
     const parseSub = (tagId, name) => {
@@ -818,35 +990,34 @@ const ExifParser = (() => {
         const hPa = rawP > 3000 ? rawP / 10 : rawP;
         if (hPa > 300 && hPa < 1500) {
           out.manometerPressureHpa = hPa;
-          rawLog.push(`    0x0900 ManometerPressure: ${hPa.toFixed(1)} hPa`);
+          rawLog.push(`    0x0900 Pressure: ${hPa.toFixed(1)} hPa`);
         }
       }
       if (Array.isArray(cs[0x0901]) && (cs[0x0901][0] !== 0 || cs[0x0901][1] !== 0)) {
         out.manometerAltitudeM = cs[0x0901][0] / 10;
-        rawLog.push(`    0x0901 ManometerReading: ${out.manometerAltitudeM.toFixed(1)} m`);
+        rawLog.push(`    0x0901 Altitude: ${out.manometerAltitudeM.toFixed(1)} m`);
       }
       if (Array.isArray(cs[0x0903]) && cs[0x0903].length >= 2 && cs[0x0903][1] !== 0) {
         out.rollAngle = -(cs[0x0903][0] / 10);
-        rawLog.push(`    0x0903 RollAngle: ${out.rollAngle.toFixed(1)}°`);
+        rawLog.push(`    0x0903 Roll: ${out.rollAngle.toFixed(1)}°`);
       }
       if (Array.isArray(cs[0x0904]) && cs[0x0904].length >= 2 && cs[0x0904][1] !== 0) {
         out.pitchAngle = cs[0x0904][0] / 10;
-        rawLog.push(`    0x0904 PitchAngle: ${out.pitchAngle.toFixed(1)}°`);
+        rawLog.push(`    0x0904 Pitch: ${out.pitchAngle.toFixed(1)}°`);
       }
     }
 
     const fi = parseSub(0x2050, 'FocusInfo');
     if (fi && typeof fi[0x1306] === 'number' && fi[0x1306] > -50 && fi[0x1306] < 100 && fi[0x1306] !== 0) {
       out.sensorTempC = fi[0x1306];
-      rawLog.push(`    0x1306 SensorTemperature: ${fi[0x1306]}°C`);
+      rawLog.push(`    0x1306 Temp: ${fi[0x1306]}°C`);
     }
     return out;
   }
 
   function formatShutter(sec) {
     if (!sec || sec <= 0) return '';
-    if (sec >= 0.5) return `${Number(sec.toFixed(1))}s`;
-    return `1/${Math.round(1 / sec)}s`;
+    return sec >= 0.5 ? `${Number(sec.toFixed(1))}s` : `1/${Math.round(1 / sec)}s`;
   }
 
   function dmsArrayToDecimal(arr, ref) {
@@ -859,7 +1030,7 @@ const ExifParser = (() => {
   function parse(buffer) {
     const rawLog = [];
     const found = findTiffStart(buffer);
-    if (!found) return { meta: {}, rawLog: ['EXIF 헤더를 찾을 수 없습니다. (아이폰에서는 "파일 선택"으로 원본을 불러와 보세요)'] };
+    if (!found) return { meta: {}, rawLog: ['No EXIF header found.'] };
 
     const { tiffStart, format } = found;
     rawLog.push(`[Container] ${format} (TIFF @ ${tiffStart})`);
@@ -870,15 +1041,15 @@ const ExifParser = (() => {
     const exif = typeof ifd0[0x8769] === 'number' ? readIFD(view, tiffStart + ifd0[0x8769], tiffStart, le) : {};
     const gps = typeof ifd0[0x8825] === 'number' ? readIFD(view, tiffStart + ifd0[0x8825], tiffStart, le) : {};
 
-    let olympus = {};
+    let maker = {};
     if (exif[0x927C] && typeof exif[0x927C] === 'object') {
-      olympus = parseOlympusMakerNote(view, exif[0x927C].offset, exif[0x927C].length, tiffStart, rawLog);
+      maker = parseOlympusMakerNote(view, exif[0x927C].offset, exif[0x927C].length, tiffStart, rawLog);
     }
 
     const meta = {
       make: (ifd0[0x010F] || '').trim(),
       model: (ifd0[0x0110] || '').trim(),
-      lens: (exif[0xA434] || olympus.lensModel || '').trim(),
+      lens: (exif[0xA434] || maker.lensModel || '').trim(),
       aperture: typeof exif[0x829D] === 'number' ? `f/${Number(exif[0x829D].toFixed(1))}` : '',
       shutter: typeof exif[0x829A] === 'number' ? formatShutter(exif[0x829A]) : '',
       iso: exif[0x8827] ? `ISO ${Array.isArray(exif[0x8827]) ? exif[0x8827][0] : exif[0x8827]}` : '',
@@ -898,11 +1069,10 @@ const ExifParser = (() => {
       rawLog.push(`[GPS] ${meta.lat}, ${meta.lon}`);
     }
     if (typeof gps[0x0006] === 'number') {
-      const sign = gps[0x0005] === 1 ? -1 : 1;
-      meta.alt = (gps[0x0006] * sign).toFixed(1);
+      meta.alt = (gps[0x0006] * (gps[0x0005] === 1 ? -1 : 1)).toFixed(1);
       rawLog.push(`[GPS] Altitude: ${meta.alt} m`);
-    } else if (typeof olympus.manometerAltitudeM === 'number') {
-      meta.alt = olympus.manometerAltitudeM.toFixed(1);
+    } else if (typeof maker.manometerAltitudeM === 'number') {
+      meta.alt = maker.manometerAltitudeM.toFixed(1);
     }
     if (typeof gps[0x0011] === 'number') {
       meta.compass = gps[0x0011].toFixed(1);
@@ -912,26 +1082,27 @@ const ExifParser = (() => {
 
     if (typeof exif[0x9402] === 'number' && exif[0x9402] > 300 && exif[0x9402] < 2000) {
       meta.pressure = exif[0x9402].toFixed(1);
-      rawLog.push(`[Exif 2.31] 0x9402 Pressure: ${meta.pressure} hPa`);
-    } else if (typeof olympus.manometerPressureHpa === 'number') {
-      meta.pressure = olympus.manometerPressureHpa.toFixed(1);
+      rawLog.push(`[Exif 2.31] Pressure: ${meta.pressure} hPa`);
+    } else if (typeof maker.manometerPressureHpa === 'number') {
+      meta.pressure = maker.manometerPressureHpa.toFixed(1);
     }
 
     if (typeof exif[0x9400] === 'number' && Math.abs(exif[0x9400]) < 120) {
       meta.temp = exif[0x9400].toFixed(1);
-      rawLog.push(`[Exif 2.31] 0x9400 Temp: ${meta.temp}°C`);
-    } else if (typeof olympus.sensorTempC === 'number') {
-      meta.temp = String(olympus.sensorTempC);
+      rawLog.push(`[Exif 2.31] Temperature: ${meta.temp}°C`);
+    } else if (typeof maker.sensorTempC === 'number') {
+      meta.temp = String(maker.sensorTempC);
     }
 
     if (typeof exif[0x9405] === 'number' && Math.abs(exif[0x9405]) <= 90) {
       meta.pitch = (exif[0x9405] >= 0 ? '+' : '') + exif[0x9405].toFixed(1);
-      rawLog.push(`[Exif 2.31] 0x9405 ElevationAngle: ${meta.pitch}°`);
-    } else if (typeof olympus.pitchAngle === 'number') {
-      meta.pitch = (olympus.pitchAngle >= 0 ? '+' : '') + olympus.pitchAngle.toFixed(1);
+      rawLog.push(`[Exif 2.31] ElevationAngle: ${meta.pitch}°`);
+    } else if (typeof maker.pitchAngle === 'number') {
+      meta.pitch = (maker.pitchAngle >= 0 ? '+' : '') + maker.pitchAngle.toFixed(1);
     }
-    if (typeof olympus.rollAngle === 'number') {
-      meta.roll = (olympus.rollAngle >= 0 ? '+' : '') + olympus.rollAngle.toFixed(1);
+
+    if (typeof maker.rollAngle === 'number') {
+      meta.roll = (maker.rollAngle >= 0 ? '+' : '') + maker.rollAngle.toFixed(1);
     }
     return { meta, rawLog };
   }
@@ -939,7 +1110,7 @@ const ExifParser = (() => {
 })();
 
 /* ============================================================================
- * 2. Helpers, Histogram, Grain & Canvas Renderer
+ * 3. Frame Renderer (Photo Frame Typography & Colors Unchanged)
  * ============================================================================ */
 function formatGps(latStr, lonStr, mode) {
   const lat = parseFloat(latStr), lon = parseFloat(lonStr);
@@ -990,7 +1161,8 @@ function getGrainTile() {
   const d = imgData.data;
   for (let i = 0; i < d.length; i += 4) {
     const v = Math.random() * 255;
-    d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+    d[i] = d[i+1] = d[i+2] = v;
+    d[i+3] = 255;
   }
   ctx.putImageData(imgData, 0, 0);
   return grainTile;
@@ -1043,7 +1215,6 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
   const img = item.img, meta = item.meta;
   const origW = img.naturalWidth || img.width, origH = img.naturalHeight || img.height;
 
-  // iOS Safari canvas pixel limit guard (~16MP)
   let effectiveMax = targetMaxSide;
   if (isIOS && (effectiveMax === 0 || effectiveMax > 3600)) {
     if (origW * origH > 12_000_000) effectiveMax = 3600;
@@ -1055,28 +1226,35 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
     imgW = Math.round(origW * scale);
     imgH = Math.round(origH * scale);
   }
-
   const baseUnit = Math.min(imgW, imgH);
   const padRatio = opts.padding / 100;
   const padSide = Math.round(baseUnit * padRatio);
   const padTop = Math.round(baseUnit * Math.max(0.06, padRatio * 1.05));
 
   const sensorItems = [];
-  if (opts.showGps && meta.lat && meta.lon) sensorItems.push({ type: 'text', text: `⌖ ${formatGps(meta.lat, meta.lon, opts.gpsFormat)}` });
-  if (opts.showAlt && meta.alt !== '') sensorItems.push({ type: 'text', text: `▲ ${meta.alt}m` });
+  if (opts.showGps && meta.lat && meta.lon) {
+    sensorItems.push({ type: 'text', text: `⌖ ${formatGps(meta.lat, meta.lon, opts.gpsFormat)}` });
+  }
+  if (opts.showAlt && meta.alt !== '') {
+    sensorItems.push({ type: 'text', text: `▲ ${meta.alt}m` });
+  }
   if (opts.showPressure && meta.pressure !== '') {
     const pVal = parseFloat(meta.pressure);
     if (!isNaN(pVal)) {
-      sensorItems.push({ type: 'text', text: `◉ ${opts.pressureUnit === 'kPa' ? (pVal/10).toFixed(2)+' kPa' : pVal.toFixed(1)+' hPa'}` });
+      const pTxt = opts.pressureUnit === 'kPa' ? `${(pVal / 10).toFixed(2)} kPa` : `${pVal.toFixed(1)} hPa`;
+      sensorItems.push({ type: 'text', text: `◉ ${pTxt}` });
     }
   }
   if (opts.showCompass && meta.compass !== '') {
     const deg = parseFloat(meta.compass);
     if (!isNaN(deg)) {
-      sensorItems.push({ type: 'compass', deg, text: `${compassDirection16(deg)} ${Math.round(deg)}°${meta.compassRef ? ' ' + meta.compassRef : ''}` });
+      const ref = meta.compassRef ? ` ${meta.compassRef}` : '';
+      sensorItems.push({ type: 'compass', deg, text: `${compassDirection16(deg)} ${Math.round(deg)}°${ref}` });
     }
   }
-  if (opts.showTemp && meta.temp !== '') sensorItems.push({ type: 'text', text: `${meta.temp}°C` });
+  if (opts.showTemp && meta.temp !== '') {
+    sensorItems.push({ type: 'text', text: `${meta.temp}°C` });
+  }
   if (opts.showLevel && (meta.pitch !== '' || meta.roll !== '')) {
     const parts = [];
     if (meta.pitch !== '') parts.push(`P ${meta.pitch}°`);
@@ -1096,8 +1274,7 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
   const bottomExtra = (mainLines === 2 ? fontSizeMain * 1.55 : 0) + (hasSensors ? fontSizeSub * 2.15 : 0);
   const padBottom = Math.round(Math.max(padTop * 1.15, fontSizeMain * 2.9 + bottomExtra));
 
-  const totalW = imgW + padSide * 2;
-  const totalH = imgH + padTop + padBottom;
+  const totalW = imgW + padSide * 2, totalH = imgH + padTop + padBottom;
   canvas.width = totalW;
   canvas.height = totalH;
   const ctx = canvas.getContext('2d');
@@ -1108,7 +1285,6 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
     small.width = 96;
     small.height = Math.max(48, Math.round(96 * (totalH / totalW)));
     small.getContext('2d').drawImage(img, 0, 0, small.width, small.height);
-
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -1116,7 +1292,6 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
     const bleed = Math.round(baseUnit * 0.08);
     ctx.drawImage(small, -bleed, -bleed, totalW + bleed * 2, totalH + bleed * 2);
     ctx.restore();
-
     const grad = ctx.createLinearGradient(0, 0, 0, totalH);
     grad.addColorStop(0, 'rgba(10,12,16,0.24)');
     grad.addColorStop(0.5, 'rgba(10,12,16,0.16)');
@@ -1202,8 +1377,8 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
     if (align === 'split') {
       ctx.moveTo(padSide, sepY); ctx.lineTo(padSide + imgW, sepY);
     } else {
-      const halfLine = Math.min(imgW * 0.36, baseUnit * 0.32);
-      ctx.moveTo(totalW / 2 - halfLine, sepY); ctx.lineTo(totalW / 2 + halfLine, sepY);
+      const half = Math.min(imgW * 0.36, baseUnit * 0.32);
+      ctx.moveTo(totalW / 2 - half, sepY); ctx.lineTo(totalW / 2 + half, sepY);
     }
     ctx.stroke();
 
@@ -1247,23 +1422,22 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
 }
 
 /* ============================================================================
- * 3. Safari-Safe Multi-Format Encoder (Native + WASM WebP Fallback) & iOS Share
+ * 4. Safari-Safe Multi-Format Encoder & iOS Share Sheet
  * ============================================================================ */
 let webpWasmEncode = null;
 async function canvasToBlobSmart(canvas, mime, quality) {
   if (mime === 'image/webp' && !supportsNativeWebP) {
     try {
       if (!webpWasmEncode) {
-        showToast('Safari용 WebP 인코더(WASM) 불러오는 중…', 4000);
+        showToast(t('toastWebpLoad'), 3800);
         const mod = await import('https://esm.sh/@jsquash/webp@1.4.0');
         webpWasmEncode = mod.encode;
       }
-      const ctx = canvas.getContext('2d');
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const imgData = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
       const buf = await webpWasmEncode(imgData, { quality: Math.round(quality * 100) });
       return { blob: new Blob([buf], { type: 'image/webp' }), ext: 'webp', actualMime: 'image/webp' };
-    } catch (err) {
-      showToast('오프라인 상태에서는 Safari WebP 인코딩이 불가해 JPEG로 저장합니다.', 3200);
+    } catch {
+      showToast(t('toastWebpOffline'), 3200);
       mime = 'image/jpeg';
     }
   }
@@ -1291,7 +1465,7 @@ async function exportItem(item, preferShare = false) {
   const outCanvas = document.createElement('canvas');
   renderFramedCanvas(outCanvas, item, opts, opts.maxSize);
   const { blob, ext, actualMime } = await canvasToBlobSmart(outCanvas, opts.format, opts.quality);
-  const filename = `${item.name}_em1x.${ext}`;
+  const filename = `${item.name}_frame.${ext}`;
 
   if (preferShare && navigator.share && navigator.canShare) {
     const file = new File([blob], filename, { type: actualMime });
@@ -1300,23 +1474,19 @@ async function exportItem(item, preferShare = false) {
         await navigator.share({ files: [file], title: filename });
         return;
       } catch (e) {
-        if (e && e.name === 'AbortError') return; // User closed share sheet
-        // Fallback to direct download if gesture expired
+        if (e && e.name === 'AbortError') return;
       }
     }
   }
   triggerDownload(blob, filename);
-  showToast(`저장 완료: ${filename}`);
+  showToast(t('toastSaved', { name: filename }));
 }
 
 /* ============================================================================
- * 4. App State & UI Wiring
+ * 5. State & UI Wiring
  * ============================================================================ */
 const state = { items: [], activeIdx: -1 };
 const $ = (id) => document.getElementById(id);
-
-// Default format: JPEG on iOS (best for Apple Photos), WebP on Desktop
-if (!isIOS && supportsNativeWebP) $('optFormat').value = 'image/webp';
 
 function getOptions() {
   return {
@@ -1349,6 +1519,19 @@ function updateChipStyles() {
   });
 }
 
+function updateSensorBadge() {
+  const badge = $('sensorBadge');
+  if (state.activeIdx < 0) {
+    badge.textContent = t('badgeWait');
+    badge.classList.add('empty');
+    return;
+  }
+  const m = state.items[state.activeIdx].meta;
+  const count = [m.lat && m.lon, m.alt, m.pressure, m.compass, m.temp, m.pitch || m.roll].filter(Boolean).length;
+  badge.textContent = count > 0 ? t('badgeCount', { n: count }) : t('badgeNone');
+  badge.classList.toggle('empty', count === 0);
+}
+
 function populateEditor(item) {
   const m = item.meta;
   $('edMake').value = m.make || '';
@@ -1368,33 +1551,36 @@ function populateEditor(item) {
   $('edPitch').value = m.pitch || '';
   $('edRoll').value = m.roll || '';
   $('rawLog').textContent = item.rawLog.join('\n');
-
-  const count = [m.lat && m.lon, m.alt, m.pressure, m.compass, m.temp, m.pitch || m.roll].filter(Boolean).length;
-  const badge = $('sensorBadge');
-  badge.textContent = count > 0 ? `센서 ${count}종 감지` : '환경 센서 없음';
-  badge.classList.toggle('empty', count === 0);
+  updateSensorBadge();
 }
 
 function syncEditorToActive() {
   if (state.activeIdx < 0) return;
   const m = state.items[state.activeIdx].meta;
-  m.make = $('edMake').value.trim(); m.model = $('edModel').value.trim();
-  m.lens = $('edLens').value.trim(); m.aperture = $('edAperture').value.trim();
-  m.shutter = $('edShutter').value.trim(); m.iso = $('edIso').value.trim();
-  m.focal = $('edFocal').value.trim(); m.date = $('edDate').value.trim();
-  m.lat = $('edLat').value.trim(); m.lon = $('edLon').value.trim();
-  m.alt = $('edAlt').value.trim(); m.pressure = $('edPressure').value.trim();
-  m.temp = $('edTemp').value.trim(); m.compass = $('edCompass').value.trim();
-  m.pitch = $('edPitch').value.trim(); m.roll = $('edRoll').value.trim();
+  m.make = $('edMake').value.trim();
+  m.model = $('edModel').value.trim();
+  m.lens = $('edLens').value.trim();
+  m.aperture = $('edAperture').value.trim();
+  m.shutter = $('edShutter').value.trim();
+  m.iso = $('edIso').value.trim();
+  m.focal = $('edFocal').value.trim();
+  m.date = $('edDate').value.trim();
+  m.lat = $('edLat').value.trim();
+  m.lon = $('edLon').value.trim();
+  m.alt = $('edAlt').value.trim();
+  m.pressure = $('edPressure').value.trim();
+  m.temp = $('edTemp').value.trim();
+  m.compass = $('edCompass').value.trim();
+  m.pitch = $('edPitch').value.trim();
+  m.roll = $('edRoll').value.trim();
+  updateSensorBadge();
   renderPreview();
 }
 
 function renderPreview() {
   const canvas = $('previewCanvas'), dropzone = $('dropzone');
   const has = state.items.length > 0 && state.activeIdx >= 0;
-  ['btnShareOrSave', 'btnDownloadAll', 'btnSharePane', 'btnDownloadPane', 'btnDownloadAllPane']
-    .forEach(id => { $(id).disabled = !has; });
-
+  ['btnShareOrSave', 'btnSharePane', 'btnDownloadPane', 'btnDownloadAllPane'].forEach(id => { $(id).disabled = !has; });
   if (!has) {
     canvas.style.display = 'none';
     dropzone.style.display = 'block';
@@ -1412,20 +1598,25 @@ function renderQueue() {
   state.items.forEach((item, idx) => {
     const div = document.createElement('div');
     div.className = 'thumb-item' + (idx === state.activeIdx ? ' active' : '');
-    const img = document.createElement('img'); img.src = item.thumbUrl;
+    const img = document.createElement('img');
+    img.src = item.thumbUrl;
     const rm = document.createElement('button');
-    rm.className = 'remove-btn'; rm.textContent = '×';
+    rm.className = 'remove-btn';
+    rm.textContent = '×';
     rm.onclick = (e) => {
       e.stopPropagation();
       state.items.splice(idx, 1);
       if (state.activeIdx >= state.items.length) state.activeIdx = state.items.length - 1;
       renderQueue();
       if (state.activeIdx >= 0) populateEditor(state.items[state.activeIdx]);
+      else { updateSensorBadge(); $('rawLog').textContent = t('logEmpty'); }
       renderPreview();
     };
     div.onclick = () => {
       state.activeIdx = idx;
-      renderQueue(); populateEditor(state.items[idx]); renderPreview();
+      renderQueue();
+      populateEditor(state.items[idx]);
+      renderPreview();
     };
     div.append(img, rm);
     bar.appendChild(div);
@@ -1439,12 +1630,26 @@ async function addFiles(fileList) {
     const buf = await file.arrayBuffer();
     const { meta, rawLog } = ExifParser.parse(buf);
     const url = URL.createObjectURL(file);
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    state.items.push({ name: file.name.replace(/\.[^.]+$/, ''), img, thumbUrl: url, hist: computeHistogram(img), meta, rawLog });
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    state.items.push({
+      name: file.name.replace(/\.[^.]+$/, ''),
+      img,
+      thumbUrl: url,
+      hist: computeHistogram(img),
+      meta,
+      rawLog
+    });
   }
   state.activeIdx = state.items.length - 1;
-  renderQueue(); populateEditor(state.items[state.activeIdx]); renderPreview();
-  showToast(`${files.length}장의 사진을 불러왔습니다.`);
+  renderQueue();
+  populateEditor(state.items[state.activeIdx]);
+  renderPreview();
+  showToast(t('toastLoaded', { n: files.length }));
 }
 
 async function syncExifFromFile(file) {
@@ -1454,14 +1659,18 @@ async function syncExifFromFile(file) {
   const dst = state.items[state.activeIdx];
   let merged = 0;
   Object.keys(srcMeta).forEach(k => {
-    if (srcMeta[k] !== '' && srcMeta[k] !== undefined) { dst.meta[k] = srcMeta[k]; merged++; }
+    if (srcMeta[k] !== '' && srcMeta[k] !== undefined) {
+      dst.meta[k] = srcMeta[k];
+      merged++;
+    }
   });
   dst.rawLog = [`[Synced from ${file.name}]`, ...rawLog];
-  populateEditor(dst); renderPreview();
-  showToast(merged > 0 ? `${file.name}에서 EXIF/센서 정보 동기화 완료!` : '동기화할 EXIF 태그를 찾지 못했습니다.');
+  populateEditor(dst);
+  renderPreview();
+  showToast(merged > 0 ? t('toastSynced', { name: file.name }) : t('toastSyncNone'));
 }
 
-function loadSampleEm1x() {
+function loadSamplePhoto() {
   const c = document.createElement('canvas');
   c.width = 1600; c.height = 1200;
   const ctx = c.getContext('2d');
@@ -1485,28 +1694,34 @@ function loadSampleEm1x() {
   const img = new Image();
   img.onload = () => {
     const sample = {
-      name: 'EM1X_Hallasan_Sample', img, thumbUrl: dataUrl, hist: computeHistogram(img),
+      name: 'Mountain_Sunset_Sample',
+      img,
+      thumbUrl: dataUrl,
+      hist: computeHistogram(img),
       meta: {
-        make: 'OLYMPUS', model: 'E-M1X', lens: 'M.ZUIKO DIGITAL ED 12-100mm F4.0 IS PRO',
+        make: 'CAMERA', model: 'FIELD PRO', lens: '12-100mm F4.0 PRO',
         aperture: 'f/5.6', shutter: '1/640s', iso: 'ISO 200', focal: '34mm', date: '2026.12.11 17:18',
         lat: '33.361667', lon: '126.529167', alt: '1682.4', pressure: '834.6',
         compass: '248.5', compassRef: 'M', temp: '4.2', pitch: '+3.2', roll: '-0.4'
       },
       rawLog: [
-        '[Sample] Olympus OM-D E-M1X Field Sensor Demo',
+        '[Sample] Environmental Sensor Demo',
         '[GPS] 33.361667, 126.529167 / Alt 1682.4m / Compass 248.5° (M)',
-        '[Exif 2.31] Pressure 834.6 hPa / AmbientTemp 4.2°C',
-        '[MakerNote] Pitch +3.2° / Roll -0.4°'
+        '[Exif 2.31] Pressure 834.6 hPa / Temperature 4.2°C',
+        '[Tilt] Pitch +3.2° / Roll -0.4°'
       ]
     };
-    state.items.push(sample); state.activeIdx = state.items.length - 1;
-    renderQueue(); populateEditor(sample); renderPreview();
-    showToast('E-M1X 필드 센서 샘플을 불러왔습니다.');
+    state.items.push(sample);
+    state.activeIdx = state.items.length - 1;
+    renderQueue();
+    populateEditor(sample);
+    renderPreview();
+    showToast(t('toastSample'));
   };
   img.src = dataUrl;
 }
 
-// Mobile Tab Switching
+$('langSelect').onchange = (e) => applyLanguage(e.target.value);
 $('mobileTabs').addEventListener('click', (e) => {
   const btn = e.target.closest('.tab-btn');
   if (!btn) return;
@@ -1514,48 +1729,32 @@ $('mobileTabs').addEventListener('click', (e) => {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab));
 });
-
-// Mobile Stage Expand/Collapse
 $('btnToggleExpand').onclick = () => {
   const expanded = $('stageDrop').classList.toggle('expanded');
-  $('btnToggleExpand').textContent = expanded ? '원래 크기' : '크게 보기';
+  $('btnToggleExpand').textContent = t(expanded ? 'collapse' : 'expand');
 };
-
-// Buttons
 $('btnAddFiles').onclick = () => $('fileInput').click();
 $('btnDropAdd').onclick = (e) => { e.stopPropagation(); $('fileInput').click(); };
 $('dropzone').onclick = () => $('fileInput').click();
 $('fileInput').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
-
-$('btnSample').onclick = loadSampleEm1x;
-$('btnDropSample').onclick = (e) => { e.stopPropagation(); loadSampleEm1x(); };
+$('btnDropSample').onclick = (e) => { e.stopPropagation(); loadSamplePhoto(); };
 
 $('btnSyncOrf').onclick = () => {
-  if (state.activeIdx < 0) return showToast('먼저 사진을 불러온 뒤 동기화하세요.');
+  if (state.activeIdx < 0) return showToast(t('toastNeedPhoto'));
   $('exifSyncInput').click();
 };
 $('exifSyncInput').onchange = (e) => { if (e.target.files[0]) syncExifFromFile(e.target.files[0]); e.target.value = ''; };
 
-$('btnShareOrSave').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], isIOS || !!navigator.share); };
+$('btnShareOrSave').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], true); };
 $('btnSharePane').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], true); };
 $('btnDownloadPane').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], false); };
-
-const batchSave = async () => {
+$('btnDownloadAllPane').onclick = async () => {
   for (const item of state.items) {
     await exportItem(item, false);
     await new Promise(r => setTimeout(r, 280));
   }
 };
-$('btnDownloadAll').onclick = batchSave;
-$('btnDownloadAllPane').onclick = batchSave;
 
-// Drag & Drop
-const stage = $('stageDrop');
-['dragenter', 'dragover'].forEach(ev => stage.addEventListener(ev, (e) => { e.preventDefault(); $('dropzone').classList.add('dragover'); }));
-['dragleave', 'drop'].forEach(ev => stage.addEventListener(ev, (e) => { e.preventDefault(); $('dropzone').classList.remove('dragover'); }));
-stage.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
-
-// Live Controls
 [
   'optTheme','optAlign','optPadding','optGrain','optHistogram','optShadow',
   'optFocal','optDate','showGps','showAlt','showPressure','showCompass',
@@ -1574,6 +1773,7 @@ stage.addEventListener('drop', (e) => { if (e.dataTransfer.files.length) addFile
 ].forEach(id => $(id).addEventListener('input', syncEditorToActive));
 
 updateChipStyles();
+applyLanguage(currentLang);
 </script>
 </body>
 </html>
