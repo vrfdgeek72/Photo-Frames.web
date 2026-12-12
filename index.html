@@ -1971,7 +1971,20 @@ $('btnExportAll').onclick = exportAllAsZip;
   'edMake','edModel','edLens','edAperture','edShutter','edIso','edFocal','edDate',
   'edLat','edLon','edAlt','edPressure','edTemp','edCompass','edPitch','edRoll'
 ].forEach(id => $(id).addEventListener('input', syncEditorToActive));
-
+  
+const stage = $('stageDrop');
+['dragenter', 'dragover'].forEach(ev => stage.addEventListener(ev, (e) => {
+  e.preventDefault();
+  $('dropzone').style.borderColor = '#181715';
+}));
+['dragleave', 'drop'].forEach(ev => stage.addEventListener(ev, (e) => {
+  e.preventDefault();
+  $('dropzone').style.borderColor = '';
+}));
+stage.addEventListener('drop', (e) => {
+  if (e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+});
+  
 updateChipStyles();
 applyLanguage(currentLang);
 </script>
