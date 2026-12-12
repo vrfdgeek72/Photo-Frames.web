@@ -111,10 +111,18 @@
     border-color: var(--text-dark);
     color: var(--bg-main);
   }
+  button.primary:hover {
+    background: var(--dark-hover);
+    border-color: var(--dark-hover);
+  }
   button.secondary {
     background: var(--text-muted);
     border-color: var(--text-muted);
     color: var(--bg-main);
+  }
+  button.secondary:hover {
+    background: #4E4B45;
+    border-color: #4E4B45;
   }
   button:disabled {
     background: var(--bg-surface);
@@ -403,11 +411,25 @@
     word-break: break-all;
   }
 
-  .export-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .export-btns.single-col { grid-template-columns: 1fr; }
-  .hint-text { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; margin-top: 8px; }
-  .ios-only { display: none; }
-  body.is-ios .ios-only { display: inline-flex; }
+  .export-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .export-btns button {
+    padding: 9px 8px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .hint-text {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-top: 8px;
+    display: none;
+  }
+  body.is-ios .hint-text { display: block; }
 
   .toast {
     position: fixed;
@@ -456,7 +478,7 @@
       <option value="ja">日本語</option>
     </select>
     <button id="btnAddFiles" data-i18n="addPhotos">+ Photos</button>
-    <button id="btnSaveMain" class="primary" disabled data-i18n="saveMain">Save</button>
+    <button id="btnSaveHeader" class="primary" disabled data-i18n="saveHeader">Download</button>
   </div>
 </header>
 
@@ -624,7 +646,7 @@
             <div class="field">
               <label data-i18n="lblMaxSize">Max Long Edge</label>
               <select id="optMaxSize">
-                <option value="0" data-i18n="sizeOrig">Original (iOS max 3600px)</option>
+                <option value="0" data-i18n="sizeOrig">Original</option>
                 <option value="3000">3000 px</option>
                 <option value="2400" selected>2400 px</option>
                 <option value="1920">1920 px</option>
@@ -636,12 +658,13 @@
             <label><span data-i18n="lblQuality">Quality</span> <span id="valQuality">92%</span></label>
             <input type="range" id="optQuality" min="60" max="100" value="92" />
           </div>
-          <div class="export-btns" id="exportBtnRow">
-            <button type="button" class="primary ios-only" id="btnSharePane" disabled data-i18n="saveShare">Save / Share</button>
-            <button type="button" class="primary" id="btnDownloadPane" disabled data-i18n="btnDownload">Download File</button>
+
+          <!-- Always 2 clean distinct actions: Current Photo vs All (ZIP) -->
+          <div class="export-btns">
+            <button type="button" class="primary" id="btnExportOne" disabled data-i18n="exportOne">Download Current</button>
+            <button type="button" class="secondary" id="btnExportAll" disabled data-i18n="exportAll">Download All (ZIP)</button>
           </div>
-          <button type="button" class="secondary" id="btnDownloadAllPane" style="width:100%; margin-top:8px;" disabled data-i18n="saveAll">Save All (ZIP)</button>
-          <p class="hint-text ios-only" style="display:none;" id="iosHint" data-i18n="exportHint">On iPhone, tap "Save / Share" and select "Save Image" to save directly to Photos.</p>
+          <p class="hint-text" data-i18n="exportHintIos">Select "Save Image" in the iOS Share Sheet to save directly to Photos, or "Save to Files" to save as a file.</p>
         </div>
 
         <div class="section">
@@ -657,18 +680,12 @@
 
 <script>
 /* ============================================================================
- * 0. Platform Detection (Strict iOS check — never triggers Windows Share on PC)
+ * 0. Strict iOS Detection (Share Sheet ONLY on iOS; Direct Download everywhere else)
  * ============================================================================ */
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-if (isIOS) {
-  document.body.classList.add('is-ios');
-  document.getElementById('btnDownloadPane').classList.remove('primary');
-  document.getElementById('iosHint').style.display = 'block';
-} else {
-  document.getElementById('exportBtnRow').classList.add('single-col');
-}
+if (isIOS) document.body.classList.add('is-ios');
 
 const supportsNativeWebP = (() => {
   try {
@@ -682,8 +699,10 @@ const supportsNativeWebP = (() => {
  * ============================================================================ */
 const I18N = {
   en: {
-    addPhotos: '+ Photos', saveMain: isIOS ? 'Save / Share' : 'Download',
-    saveShare: 'Save / Share', saveAll: 'Save All (ZIP)', btnDownload: 'Download File',
+    addPhotos: '+ Photos',
+    saveHeader: isIOS ? 'Save (Share)' : 'Download',
+    exportOne: isIOS ? 'Save Current (Share)' : 'Download Current',
+    exportAll: 'Download All (ZIP)',
     dropTitle: 'Select photos',
     dropDesc: 'Records EXIF metadata including environmental sensor data (GPS, pressure, compass, altitude, temperature, tilt) onto photo frames.',
     btnDropAdd: 'Select Photos', btnDropSample: 'Load Sample',
@@ -702,8 +721,9 @@ const I18N = {
     edAperture: 'Aperture', edShutter: 'Shutter', edIso: 'ISO', edFocal: 'Focal Length', edDate: 'Date & Time',
     edLat: 'Latitude', edLon: 'Longitude', edAlt: 'Altitude (m)', edPressure: 'Pressure (hPa)',
     edTemp: 'Temp (°C)', edCompass: 'Compass (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
-    secExport: 'Convert & Export', lblFormat: 'Format', lblMaxSize: 'Max Long Edge', sizeOrig: 'Original (iOS max 3600px)', lblQuality: 'Quality',
-    exportHint: 'On iPhone, tap "Save / Share" and select "Save Image" to save directly to Photos.',
+    secExport: 'Convert & Export', lblFormat: 'Format', lblMaxSize: 'Max Long Edge',
+    sizeOrig: isIOS ? 'Original (max 3600px)' : 'Original', lblQuality: 'Quality',
+    exportHintIos: 'Select "Save Image" in the iOS Share Sheet to save directly to Photos, or "Save to Files" to save as a file.',
     secLog: 'EXIF & Sensor Log',
     logEmpty: 'Load a photo to inspect parsed EXIF, GPS, and environmental sensor tags.',
     toastLoaded: 'Loaded {n} photo(s).',
@@ -717,8 +737,10 @@ const I18N = {
     toastWebpOffline: 'WebP encoding requires network on Safari. Saved as JPEG.'
   },
   ko: {
-    addPhotos: '+ 사진', saveMain: isIOS ? '저장 / 공유' : '다운로드',
-    saveShare: '저장 / 공유', saveAll: '전체 저장 (ZIP)', btnDownload: '파일 다운로드',
+    addPhotos: '+ 사진',
+    saveHeader: isIOS ? '저장 (공유)' : '다운로드',
+    exportOne: isIOS ? '현재 사진 저장 (공유)' : '현재 사진 다운로드',
+    exportAll: '전체 다운로드 (ZIP)',
     dropTitle: '사진을 선택하세요',
     dropDesc: '환경 센서 정보(GPS, 기압, 나침반, 고도, 온도, 기울기)를 포함한 EXIF 데이터를 프레임에 기록합니다.',
     btnDropAdd: '사진 / 파일 선택', btnDropSample: '샘플 체험',
@@ -737,8 +759,9 @@ const I18N = {
     edAperture: '조리개', edShutter: '셔터', edIso: 'ISO', edFocal: '초점거리', edDate: '촬영일시',
     edLat: '위도', edLon: '경도', edAlt: '고도 (m)', edPressure: '기압 (hPa)',
     edTemp: '온도 (°C)', edCompass: '나침반 (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
-    secExport: '포맷 변환 & 저장', lblFormat: '출력 포맷', lblMaxSize: '최대 해상도', sizeOrig: '원본 (iOS 최대 3600px)', lblQuality: '품질',
-    exportHint: '아이폰에서는 「저장 / 공유」 후 공유 시트에서 「이미지 저장」을 선택하면 사진 앱에 바로 저장됩니다.',
+    secExport: '포맷 변환 & 저장', lblFormat: '출력 포맷', lblMaxSize: '최대 해상도',
+    sizeOrig: isIOS ? '원본 (최대 3600px)' : '원본 해상도', lblQuality: '품질',
+    exportHintIos: 'iOS 공유 시트에서 「이미지 저장」을 누르면 사진 앱에 바로 저장되고, 「파일에 저장」으로 파일 앱 저장도 가능합니다.',
     secLog: 'EXIF / 센서 파싱 로그',
     logEmpty: '사진을 불러오면 추출된 EXIF, GPS 및 환경 센서 태그가 표시됩니다.',
     toastLoaded: '{n}장의 사진을 불러왔습니다.',
@@ -746,14 +769,16 @@ const I18N = {
     toastSynced: '{name}에서 EXIF 및 센서 정보를 동기화했습니다.',
     toastSyncNone: '선택한 파일에서 EXIF 태그를 찾지 못했습니다.',
     toastSample: '샘플 사진을 불러왔습니다.',
-    toastPacking: 'ZIP 압축 준비 중 ({cur} / {total})…',
+    toastPacking: 'ZIP 압축 중 ({cur} / {total})…',
     toastSaved: '저장 완료: {name}',
     toastWebpLoad: 'Safari용 WebP 인코더 불러오는 중…',
     toastWebpOffline: '오프라인에서는 Safari WebP 변환이 불가해 JPEG로 저장합니다.'
   },
   ja: {
-    addPhotos: '+ 写真', saveMain: isIOS ? '保存・共有' : 'ダウンロード',
-    saveShare: '保存・共有', saveAll: '一括保存 (ZIP)', btnDownload: 'ファイル保存',
+    addPhotos: '+ 写真',
+    saveHeader: isIOS ? '保存 (共有)' : 'ダウンロード',
+    exportOne: isIOS ? '現在の写真を保存 (共有)' : '現在の写真を保存',
+    exportAll: 'すべて保存 (ZIP)',
     dropTitle: '写真を選択してください',
     dropDesc: '環境センサー情報（GPS・気圧・コンパス・高度・気温・傾き）を含むEXIFデータをフレームに記録します。',
     btnDropAdd: '写真・ファイル選択', btnDropSample: 'サンプルを試す',
@@ -772,8 +797,9 @@ const I18N = {
     edAperture: '絞り', edShutter: 'シャッター', edIso: 'ISO', edFocal: '焦点距離', edDate: '撮影日時',
     edLat: '緯度', edLon: '経度', edAlt: '高度 (m)', edPressure: '気圧 (hPa)',
     edTemp: '気温 (°C)', edCompass: '方位 (°)', edPitch: 'ピッチ (°)', edRoll: 'ロール (°)',
-    secExport: '形式変換・保存', lblFormat: '出力形式', lblMaxSize: '最大解像度', sizeOrig: 'オリジナル (iOS最大3600px)', lblQuality: '画質',
-    exportHint: 'iPhoneでは「保存・共有」から「画像を保存」を選ぶと写真アプリに直接保存されます。',
+    secExport: '形式変換・保存', lblFormat: '出力形式', lblMaxSize: '最大解像度',
+    sizeOrig: isIOS ? 'オリジナル (最大3600px)' : 'オリジナル', lblQuality: '画質',
+    exportHintIos: 'iOSの共有シートで「画像を保存」を選ぶと写真アプリに、「ファイルに保存」でファイルとして保存できます。',
     secLog: 'EXIF・センサーログ',
     logEmpty: '写真を読み込むと抽出されたEXIF・GPS・環境センサータグが表示されます。',
     toastLoaded: '{n}枚の写真を読み込みました。',
@@ -1554,7 +1580,7 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
 }
 
 /* ============================================================================
- * 5. Multi-Format Encoder, Direct Download, iOS Share & Single-ZIP Batch
+ * 5. Multi-Format Encoder, Direct Download, iOS-Only Share & ZIP Batch
  * ============================================================================ */
 let webpWasmEncode = null;
 async function canvasToBlobSmart(canvas, mime, quality) {
@@ -1592,15 +1618,15 @@ function triggerDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2500);
 }
 
-async function exportItem(item, preferShare = false) {
+async function exportCurrent(item) {
   const opts = getOptions();
   const outCanvas = document.createElement('canvas');
   renderFramedCanvas(outCanvas, item, opts, opts.maxSize);
   const { blob, ext, actualMime } = await canvasToBlobSmart(outCanvas, opts.format, opts.quality);
   const filename = `${item.name}_frame.${ext}`;
 
-  // Only invoke native Share Sheet on iOS when explicitly requested
-  if (preferShare && isIOS && navigator.share && navigator.canShare) {
+  // Use native Share Sheet ONLY on iOS (needed to save directly to Apple Photos)
+  if (isIOS && navigator.share && navigator.canShare) {
     const file = new File([blob], filename, { type: actualMime });
     if (navigator.canShare({ files: [file] })) {
       try {
@@ -1611,6 +1637,8 @@ async function exportItem(item, preferShare = false) {
       }
     }
   }
+
+  // Direct file download on Windows, macOS, Android, or iOS fallback
   triggerDownload(blob, filename);
   showToast(t('toastSaved', { name: filename }));
 }
@@ -1618,7 +1646,7 @@ async function exportItem(item, preferShare = false) {
 async function exportAllAsZip() {
   if (!state.items.length || state.busy) return;
   if (state.items.length === 1) {
-    await exportItem(state.items[0], false);
+    await exportCurrent(state.items[0]);
     return;
   }
 
@@ -1755,7 +1783,7 @@ function syncEditorToActive() {
 function renderPreview() {
   const canvas = $('previewCanvas'), dropzone = $('dropzone');
   const has = state.items.length > 0 && state.activeIdx >= 0;
-  ['btnSaveMain', 'btnSharePane', 'btnDownloadPane', 'btnDownloadAllPane'].forEach(id => {
+  ['btnSaveHeader', 'btnExportOne', 'btnExportAll'].forEach(id => {
     $(id).disabled = !has || state.busy;
   });
   if (!has) {
@@ -1923,11 +1951,9 @@ $('btnSyncOrf').onclick = () => {
 };
 $('exifSyncInput').onchange = (e) => { if (e.target.files[0]) syncExifFromFile(e.target.files[0]); e.target.value = ''; };
 
-// On iOS: opens Share Sheet (Save to Photos). On Windows/Mac/Android: direct file download!
-$('btnSaveMain').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], isIOS); };
-$('btnSharePane').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], true); };
-$('btnDownloadPane').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], false); };
-$('btnDownloadAllPane').onclick = exportAllAsZip;
+$('btnSaveHeader').onclick = () => { if (state.activeIdx >= 0) exportCurrent(state.items[state.activeIdx]); };
+$('btnExportOne').onclick = () => { if (state.activeIdx >= 0) exportCurrent(state.items[state.activeIdx]); };
+$('btnExportAll').onclick = exportAllAsZip;
 
 [
   'optTheme','optAlign','optPadding','optGrain','optHistogram','optShadow',
