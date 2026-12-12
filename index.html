@@ -500,9 +500,9 @@
             <div class="field">
               <label data-i18n="lblAlign">Alignment</label>
               <select id="optAlign">
+                <option value="center" selected data-i18n="alignCenter">Centered</option>
                 <option value="auto" data-i18n="alignAuto">Auto</option>
                 <option value="split" data-i18n="alignSplit">Split</option>
-                <option value="center" data-i18n="alignCenter">Centered</option>
               </select>
             </div>
           </div>
@@ -521,7 +521,7 @@
           <div class="toggle-list">
             <label class="chip"><input type="checkbox" id="optHistogram" checked /> <span data-i18n="chkHistogram">Histogram</span></label>
             <label class="chip"><input type="checkbox" id="optShadow" checked /> <span data-i18n="chkShadow">Shadow</span></label>
-            <label class="chip"><input type="checkbox" id="optFocal" checked /> <span data-i18n="chkFocal">Focal Length</span></label>
+            <label class="chip"><input type="checkbox" id="optFocal" checked /> <span data-i18n="chkFocal">35mm Focal Length</span></label>
             <label class="chip"><input type="checkbox" id="optDate" /> <span data-i18n="chkDate">Date & Time</span></label>
           </div>
         </div>
@@ -584,7 +584,7 @@
             <div class="field"><label data-i18n="edIso">ISO</label><input type="text" id="edIso" /></div>
           </div>
           <div class="grid-2">
-            <div class="field"><label data-i18n="edFocal">Focal Length</label><input type="text" id="edFocal" /></div>
+            <div class="field"><label data-i18n="edFocal">35mm Focal</label><input type="text" id="edFocal" /></div>
             <div class="field"><label data-i18n="edDate">Date & Time</label><input type="text" id="edDate" /></div>
           </div>
           <hr class="divider-line" />
@@ -667,14 +667,14 @@ const I18N = {
     secFrame: 'Frame & Layout', lblTheme: 'Theme', lblAlign: 'Alignment',
     alignAuto: 'Auto', alignSplit: 'Split', alignCenter: 'Centered',
     lblPadding: 'Margin', lblGrain: 'Film Grain',
-    chkHistogram: 'Histogram', chkShadow: 'Shadow', chkFocal: 'Focal Length', chkDate: 'Date & Time',
+    chkHistogram: 'Histogram', chkShadow: 'Shadow', chkFocal: '35mm Focal Length', chkDate: 'Date & Time',
     secSensor: 'Environmental Sensors', badgeWait: 'Waiting', badgeNone: 'No Sensors', badgeCount: '{n} Detected',
     syncPrompt: 'Missing sensor EXIF on edited photo?', btnSync: 'Sync RAW',
     chkGps: 'GPS', chkAlt: 'Altitude', chkPressure: 'Pressure', chkCompass: 'Compass', chkTemp: 'Temp', chkLevel: 'Tilt (P/R)',
     lblGpsFmt: 'GPS Format', gpsDms: 'DMS (35°09\'32"N)', gpsDec: 'Decimal (35.1589°N)', gpsShort: 'Short (35.16°N)',
     lblPressUnit: 'Pressure Unit',
     secEdit: 'Edit EXIF & Sensors', edMake: 'Make', edModel: 'Model', edLens: 'Lens',
-    edAperture: 'Aperture', edShutter: 'Shutter', edIso: 'ISO', edFocal: 'Focal Length', edDate: 'Date & Time',
+    edAperture: 'Aperture', edShutter: 'Shutter', edIso: 'ISO', edFocal: '35mm Focal', edDate: 'Date & Time',
     edLat: 'Latitude', edLon: 'Longitude', edAlt: 'Altitude (m)', edPressure: 'Pressure (hPa)',
     edTemp: 'Temp (°C)', edCompass: 'Compass (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
     secExport: 'Convert & Export', lblFormat: 'Format', lblMaxSize: 'Max Long Edge', sizeOrig: 'Original (iOS max 3600px)', lblQuality: 'Quality',
@@ -700,14 +700,14 @@ const I18N = {
     secFrame: '프레임 & 레이아웃', lblTheme: '테마', lblAlign: '하단 정렬',
     alignAuto: '자동', alignSplit: '좌우 분할', alignCenter: '중앙 정렬',
     lblPadding: '여백', lblGrain: '필름 그레인',
-    chkHistogram: '히스토그램', chkShadow: '그림자', chkFocal: '초점거리', chkDate: '촬영일시',
+    chkHistogram: '히스토그램', chkShadow: '그림자', chkFocal: '35mm 환산 화각', chkDate: '촬영일시',
     secSensor: '환경 센서 정보', badgeWait: '대기 중', badgeNone: '센서 없음', badgeCount: '센서 {n}종 감지',
     syncPrompt: '보정본에 센서 EXIF가 빠졌나요?', btnSync: '원본 RAW 동기화',
     chkGps: 'GPS 좌표', chkAlt: '고도', chkPressure: '기압', chkCompass: '나침반', chkTemp: '온도', chkLevel: '기울기(P/R)',
     lblGpsFmt: 'GPS 표기', gpsDms: '도분초 (35°09\'32"N)', gpsDec: '십진수 (35.1589°N)', gpsShort: '약식 (35.16°N)',
     lblPressUnit: '기압 단위',
     secEdit: 'EXIF & 센서 수정', edMake: '제조사', edModel: '모델', edLens: '렌즈',
-    edAperture: '조리개', edShutter: '셔터', edIso: 'ISO', edFocal: '초점거리', edDate: '촬영일시',
+    edAperture: '조리개', edShutter: '셔터', edIso: 'ISO', edFocal: '35mm 환산 화각', edDate: '촬영일시',
     edLat: '위도', edLon: '경도', edAlt: '고도 (m)', edPressure: '기압 (hPa)',
     edTemp: '온도 (°C)', edCompass: '나침반 (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
     secExport: '포맷 변환 & 저장', lblFormat: '출력 포맷', lblMaxSize: '최대 해상도', sizeOrig: '원본 (iOS 최대 3600px)', lblQuality: '품질',
@@ -733,14 +733,14 @@ const I18N = {
     secFrame: 'フレーム・レイアウト', lblTheme: 'テーマ', lblAlign: '配置',
     alignAuto: '自動', alignSplit: '左右分割', alignCenter: '中央揃え',
     lblPadding: '余白', lblGrain: 'グレイン',
-    chkHistogram: 'ヒストグラム', chkShadow: 'シャドウ', chkFocal: '焦点距離', chkDate: '撮影日時',
+    chkHistogram: 'ヒストグラム', chkShadow: 'シャドウ', chkFocal: '35mm換算焦点距離', chkDate: '撮影日時',
     secSensor: '環境センサー', badgeWait: '待機中', badgeNone: 'センサーなし', badgeCount: '{n}種検出',
     syncPrompt: '現像済み写真にセンサー情報がありませんか？', btnSync: 'RAW同期',
     chkGps: 'GPS座標', chkAlt: '高度', chkPressure: '気圧', chkCompass: 'コンパス', chkTemp: '気温', chkLevel: '傾き(P/R)',
     lblGpsFmt: 'GPS表記', gpsDms: '度分秒 (35°09\'32"N)', gpsDec: '10進数 (35.1589°N)', gpsShort: '簡易 (35.16°N)',
     lblPressUnit: '気圧単位',
     secEdit: 'EXIF・センサー編集', edMake: 'メーカー', edModel: 'モデル', edLens: 'レンズ',
-    edAperture: '絞り', edShutter: 'シャッター', edIso: 'ISO', edFocal: '焦点距離', edDate: '撮影日時',
+    edAperture: '絞り', edShutter: 'シャッター', edIso: 'ISO', edFocal: '35mm換算', edDate: '撮影日時',
     edLat: '緯度', edLon: '経度', edAlt: '高度 (m)', edPressure: '気圧 (hPa)',
     edTemp: '気温 (°C)', edCompass: '方位 (°)', edPitch: 'ピッチ (°)', edRoll: 'ロール (°)',
     secExport: '形式変換・保存', lblFormat: '出力形式', lblMaxSize: '最大解像度', sizeOrig: 'オリジナル (iOS最大3600px)', lblQuality: '画質',
@@ -1046,14 +1046,40 @@ const ExifParser = (() => {
       maker = parseOlympusMakerNote(view, exif[0x927C].offset, exif[0x927C].length, tiffStart, rawLog);
     }
 
+    const makeStr = (ifd0[0x010F] || '').trim();
+    const modelStr = (ifd0[0x0110] || '').trim();
+    const lensStr = (exif[0xA434] || maker.lensModel || '').trim();
+
+    // 35mm Equivalent Focal Length (0xA405 primary, Micro Four Thirds 2.0x fallback)
+    const rawFocal = typeof exif[0x920A] === 'number' && exif[0x920A] > 0 ? exif[0x920A] : null;
+    const focal35Tag = typeof exif[0xA405] === 'number' && exif[0xA405] > 0 ? exif[0xA405] : null;
+    let focal35 = null;
+
+    if (focal35Tag) {
+      focal35 = Math.round(focal35Tag);
+      rawLog.push(`[ExifIFD] 0xA405 FocalLengthIn35mmFilm: ${focal35}mm` + (rawFocal ? ` (Actual: ${Number(rawFocal.toFixed(1))}mm)` : ''));
+    } else if (rawFocal) {
+      const sig = `${makeStr} ${modelStr} ${lensStr}`.toUpperCase();
+      if (/OLYMPUS|OM DIGITAL|ZUIKO|E-M1|E-M5|E-M10|OM-1|OM-3|OM-5|PEN-F|LUMIX G|LEICA DG/.test(sig)) {
+        focal35 = Math.round(rawFocal * 2.0);
+        rawLog.push(`[ExifIFD] FocalLength: ${Number(rawFocal.toFixed(1))}mm -> 35mm Equiv (x2.0): ${focal35}mm`);
+      } else if (/TG-[1-7]/.test(sig)) {
+        focal35 = Math.round(rawFocal * 5.55);
+        rawLog.push(`[ExifIFD] FocalLength: ${Number(rawFocal.toFixed(1))}mm -> 35mm Equiv (x5.55): ${focal35}mm`);
+      } else {
+        focal35 = Math.round(rawFocal);
+        rawLog.push(`[ExifIFD] FocalLength: ${focal35}mm (0xA405 not present)`);
+      }
+    }
+
     const meta = {
-      make: (ifd0[0x010F] || '').trim(),
-      model: (ifd0[0x0110] || '').trim(),
-      lens: (exif[0xA434] || maker.lensModel || '').trim(),
+      make: makeStr,
+      model: modelStr,
+      lens: lensStr,
       aperture: typeof exif[0x829D] === 'number' ? `f/${Number(exif[0x829D].toFixed(1))}` : '',
       shutter: typeof exif[0x829A] === 'number' ? formatShutter(exif[0x829A]) : '',
       iso: exif[0x8827] ? `ISO ${Array.isArray(exif[0x8827]) ? exif[0x8827][0] : exif[0x8827]}` : '',
-      focal: typeof exif[0x920A] === 'number' ? `${Math.round(exif[0x920A])}mm` : '',
+      focal: focal35 ? `${focal35}mm` : '',
       date: (exif[0x9003] || ifd0[0x0132] || '').replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1.$2.$3').slice(0, 16),
       lat: '', lon: '', alt: '', pressure: '', compass: '', compassRef: '', temp: '', pitch: '', roll: ''
     };
@@ -1700,12 +1726,13 @@ function loadSamplePhoto() {
       hist: computeHistogram(img),
       meta: {
         make: 'CAMERA', model: 'FIELD PRO', lens: '12-100mm F4.0 PRO',
-        aperture: 'f/5.6', shutter: '1/640s', iso: 'ISO 200', focal: '34mm', date: '2026.12.11 17:18',
+        aperture: 'f/5.6', shutter: '1/640s', iso: 'ISO 200', focal: '68mm', date: '2026.12.11 17:18',
         lat: '33.361667', lon: '126.529167', alt: '1682.4', pressure: '834.6',
         compass: '248.5', compassRef: 'M', temp: '4.2', pitch: '+3.2', roll: '-0.4'
       },
       rawLog: [
         '[Sample] Environmental Sensor Demo',
+        '[ExifIFD] 0xA405 FocalLengthIn35mmFilm: 68mm (Actual: 34mm)',
         '[GPS] 33.361667, 126.529167 / Alt 1682.4m / Compass 248.5° (M)',
         '[Exif 2.31] Pressure 834.6 hPa / Temperature 4.2°C',
         '[Tilt] Pitch +3.2° / Roll -0.4°'
