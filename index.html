@@ -404,7 +404,10 @@
   }
 
   .export-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .export-btns.single-col { grid-template-columns: 1fr; }
   .hint-text { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; margin-top: 8px; }
+  .ios-only { display: none; }
+  body.is-ios .ios-only { display: inline-flex; }
 
   .toast {
     position: fixed;
@@ -426,7 +429,7 @@
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-  /* iPad / Landscape adaptive layout */
+  /* iPad / Landscape / Desktop adaptive layout */
   @media (min-width: 920px) {
     .workspace { flex-direction: row; }
     .stage { flex: 1; height: auto !important; }
@@ -453,7 +456,7 @@
       <option value="ja">日本語</option>
     </select>
     <button id="btnAddFiles" data-i18n="addPhotos">+ Photos</button>
-    <button id="btnShareOrSave" class="primary" disabled data-i18n="saveShare">Save / Share</button>
+    <button id="btnSaveMain" class="primary" disabled data-i18n="saveMain">Save</button>
   </div>
 </header>
 
@@ -521,7 +524,7 @@
           <div class="toggle-list">
             <label class="chip"><input type="checkbox" id="optHistogram" checked /> <span data-i18n="chkHistogram">Histogram</span></label>
             <label class="chip"><input type="checkbox" id="optShadow" checked /> <span data-i18n="chkShadow">Shadow</span></label>
-            <label class="chip"><input type="checkbox" id="optFocal" checked /> <span data-i18n="chkFocal">35mm Focal Length</span></label>
+            <label class="chip"><input type="checkbox" id="optFocal" checked /> <span data-i18n="chkFocal">Focal Length</span></label>
             <label class="chip"><input type="checkbox" id="optDate" /> <span data-i18n="chkDate">Date & Time</span></label>
           </div>
         </div>
@@ -584,7 +587,7 @@
             <div class="field"><label data-i18n="edIso">ISO</label><input type="text" id="edIso" /></div>
           </div>
           <div class="grid-2">
-            <div class="field"><label data-i18n="edFocal">35mm Focal</label><input type="text" id="edFocal" /></div>
+            <div class="field"><label data-i18n="edFocal">Focal Length</label><input type="text" id="edFocal" /></div>
             <div class="field"><label data-i18n="edDate">Date & Time</label><input type="text" id="edDate" /></div>
           </div>
           <hr class="divider-line" />
@@ -633,12 +636,12 @@
             <label><span data-i18n="lblQuality">Quality</span> <span id="valQuality">92%</span></label>
             <input type="range" id="optQuality" min="60" max="100" value="92" />
           </div>
-          <div class="export-btns">
-            <button type="button" class="primary" id="btnSharePane" disabled data-i18n="saveShare">Save / Share</button>
-            <button type="button" id="btnDownloadPane" disabled data-i18n="btnDownload">Download File</button>
+          <div class="export-btns" id="exportBtnRow">
+            <button type="button" class="primary ios-only" id="btnSharePane" disabled data-i18n="saveShare">Save / Share</button>
+            <button type="button" class="primary" id="btnDownloadPane" disabled data-i18n="btnDownload">Download File</button>
           </div>
-          <button type="button" class="secondary" id="btnDownloadAllPane" style="width:100%; margin-top:8px;" disabled data-i18n="saveAll">Save All</button>
-          <p class="hint-text" data-i18n="exportHint">On iPhone, tap "Save / Share" and select "Save Image" to save directly to Photos.</p>
+          <button type="button" class="secondary" id="btnDownloadAllPane" style="width:100%; margin-top:8px;" disabled data-i18n="saveAll">Save All (ZIP)</button>
+          <p class="hint-text ios-only" style="display:none;" id="iosHint" data-i18n="exportHint">On iPhone, tap "Save / Share" and select "Save Image" to save directly to Photos.</p>
         </div>
 
         <div class="section">
@@ -654,11 +657,33 @@
 
 <script>
 /* ============================================================================
- * 0. Multi-language (Default: English / Switchable: Korean, Japanese)
+ * 0. Platform Detection (Strict iOS check — never triggers Windows Share on PC)
+ * ============================================================================ */
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+if (isIOS) {
+  document.body.classList.add('is-ios');
+  document.getElementById('btnDownloadPane').classList.remove('primary');
+  document.getElementById('iosHint').style.display = 'block';
+} else {
+  document.getElementById('exportBtnRow').classList.add('single-col');
+}
+
+const supportsNativeWebP = (() => {
+  try {
+    const c = document.createElement('canvas'); c.width = 1; c.height = 1;
+    return c.toDataURL('image/webp').startsWith('data:image/webp');
+  } catch { return false; }
+})();
+
+/* ============================================================================
+ * 1. Multi-language (Default: English / Switchable: Korean, Japanese)
  * ============================================================================ */
 const I18N = {
   en: {
-    addPhotos: '+ Photos', saveShare: 'Save / Share', saveAll: 'Save All', btnDownload: 'Download File',
+    addPhotos: '+ Photos', saveMain: isIOS ? 'Save / Share' : 'Download',
+    saveShare: 'Save / Share', saveAll: 'Save All (ZIP)', btnDownload: 'Download File',
     dropTitle: 'Select photos',
     dropDesc: 'Records EXIF metadata including environmental sensor data (GPS, pressure, compass, altitude, temperature, tilt) onto photo frames.',
     btnDropAdd: 'Select Photos', btnDropSample: 'Load Sample',
@@ -667,14 +692,14 @@ const I18N = {
     secFrame: 'Frame & Layout', lblTheme: 'Theme', lblAlign: 'Alignment',
     alignAuto: 'Auto', alignSplit: 'Split', alignCenter: 'Centered',
     lblPadding: 'Margin', lblGrain: 'Film Grain',
-    chkHistogram: 'Histogram', chkShadow: 'Shadow', chkFocal: '35mm Focal Length', chkDate: 'Date & Time',
+    chkHistogram: 'Histogram', chkShadow: 'Shadow', chkFocal: 'Focal Length', chkDate: 'Date & Time',
     secSensor: 'Environmental Sensors', badgeWait: 'Waiting', badgeNone: 'No Sensors', badgeCount: '{n} Detected',
     syncPrompt: 'Missing sensor EXIF on edited photo?', btnSync: 'Sync RAW',
     chkGps: 'GPS', chkAlt: 'Altitude', chkPressure: 'Pressure', chkCompass: 'Compass', chkTemp: 'Temp', chkLevel: 'Tilt (P/R)',
     lblGpsFmt: 'GPS Format', gpsDms: 'DMS (35°09\'32"N)', gpsDec: 'Decimal (35.1589°N)', gpsShort: 'Short (35.16°N)',
     lblPressUnit: 'Pressure Unit',
     secEdit: 'Edit EXIF & Sensors', edMake: 'Make', edModel: 'Model', edLens: 'Lens',
-    edAperture: 'Aperture', edShutter: 'Shutter', edIso: 'ISO', edFocal: '35mm Focal', edDate: 'Date & Time',
+    edAperture: 'Aperture', edShutter: 'Shutter', edIso: 'ISO', edFocal: 'Focal Length', edDate: 'Date & Time',
     edLat: 'Latitude', edLon: 'Longitude', edAlt: 'Altitude (m)', edPressure: 'Pressure (hPa)',
     edTemp: 'Temp (°C)', edCompass: 'Compass (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
     secExport: 'Convert & Export', lblFormat: 'Format', lblMaxSize: 'Max Long Edge', sizeOrig: 'Original (iOS max 3600px)', lblQuality: 'Quality',
@@ -686,12 +711,14 @@ const I18N = {
     toastSynced: 'Synced EXIF & sensor data from {name}.',
     toastSyncNone: 'No EXIF tags found in selected file.',
     toastSample: 'Sample photo loaded.',
+    toastPacking: 'Packing ZIP ({cur} / {total})…',
     toastSaved: 'Saved: {name}',
     toastWebpLoad: 'Loading WebP encoder for Safari…',
     toastWebpOffline: 'WebP encoding requires network on Safari. Saved as JPEG.'
   },
   ko: {
-    addPhotos: '+ 사진', saveShare: '저장 / 공유', saveAll: '전체 저장', btnDownload: '파일 다운로드',
+    addPhotos: '+ 사진', saveMain: isIOS ? '저장 / 공유' : '다운로드',
+    saveShare: '저장 / 공유', saveAll: '전체 저장 (ZIP)', btnDownload: '파일 다운로드',
     dropTitle: '사진을 선택하세요',
     dropDesc: '환경 센서 정보(GPS, 기압, 나침반, 고도, 온도, 기울기)를 포함한 EXIF 데이터를 프레임에 기록합니다.',
     btnDropAdd: '사진 / 파일 선택', btnDropSample: '샘플 체험',
@@ -700,14 +727,14 @@ const I18N = {
     secFrame: '프레임 & 레이아웃', lblTheme: '테마', lblAlign: '하단 정렬',
     alignAuto: '자동', alignSplit: '좌우 분할', alignCenter: '중앙 정렬',
     lblPadding: '여백', lblGrain: '필름 그레인',
-    chkHistogram: '히스토그램', chkShadow: '그림자', chkFocal: '35mm 환산 화각', chkDate: '촬영일시',
+    chkHistogram: '히스토그램', chkShadow: '그림자', chkFocal: '초점거리', chkDate: '촬영일시',
     secSensor: '환경 센서 정보', badgeWait: '대기 중', badgeNone: '센서 없음', badgeCount: '센서 {n}종 감지',
     syncPrompt: '보정본에 센서 EXIF가 빠졌나요?', btnSync: '원본 RAW 동기화',
     chkGps: 'GPS 좌표', chkAlt: '고도', chkPressure: '기압', chkCompass: '나침반', chkTemp: '온도', chkLevel: '기울기(P/R)',
     lblGpsFmt: 'GPS 표기', gpsDms: '도분초 (35°09\'32"N)', gpsDec: '십진수 (35.1589°N)', gpsShort: '약식 (35.16°N)',
     lblPressUnit: '기압 단위',
     secEdit: 'EXIF & 센서 수정', edMake: '제조사', edModel: '모델', edLens: '렌즈',
-    edAperture: '조리개', edShutter: '셔터', edIso: 'ISO', edFocal: '35mm 환산 화각', edDate: '촬영일시',
+    edAperture: '조리개', edShutter: '셔터', edIso: 'ISO', edFocal: '초점거리', edDate: '촬영일시',
     edLat: '위도', edLon: '경도', edAlt: '고도 (m)', edPressure: '기압 (hPa)',
     edTemp: '온도 (°C)', edCompass: '나침반 (°)', edPitch: 'Pitch (°)', edRoll: 'Roll (°)',
     secExport: '포맷 변환 & 저장', lblFormat: '출력 포맷', lblMaxSize: '최대 해상도', sizeOrig: '원본 (iOS 최대 3600px)', lblQuality: '품질',
@@ -719,12 +746,14 @@ const I18N = {
     toastSynced: '{name}에서 EXIF 및 센서 정보를 동기화했습니다.',
     toastSyncNone: '선택한 파일에서 EXIF 태그를 찾지 못했습니다.',
     toastSample: '샘플 사진을 불러왔습니다.',
+    toastPacking: 'ZIP 압축 준비 중 ({cur} / {total})…',
     toastSaved: '저장 완료: {name}',
     toastWebpLoad: 'Safari용 WebP 인코더 불러오는 중…',
     toastWebpOffline: '오프라인에서는 Safari WebP 변환이 불가해 JPEG로 저장합니다.'
   },
   ja: {
-    addPhotos: '+ 写真', saveShare: '保存・共有', saveAll: '一括保存', btnDownload: 'ファイル保存',
+    addPhotos: '+ 写真', saveMain: isIOS ? '保存・共有' : 'ダウンロード',
+    saveShare: '保存・共有', saveAll: '一括保存 (ZIP)', btnDownload: 'ファイル保存',
     dropTitle: '写真を選択してください',
     dropDesc: '環境センサー情報（GPS・気圧・コンパス・高度・気温・傾き）を含むEXIFデータをフレームに記録します。',
     btnDropAdd: '写真・ファイル選択', btnDropSample: 'サンプルを試す',
@@ -733,14 +762,14 @@ const I18N = {
     secFrame: 'フレーム・レイアウト', lblTheme: 'テーマ', lblAlign: '配置',
     alignAuto: '自動', alignSplit: '左右分割', alignCenter: '中央揃え',
     lblPadding: '余白', lblGrain: 'グレイン',
-    chkHistogram: 'ヒストグラム', chkShadow: 'シャドウ', chkFocal: '35mm換算焦点距離', chkDate: '撮影日時',
+    chkHistogram: 'ヒストグラム', chkShadow: 'シャドウ', chkFocal: '焦点距離', chkDate: '撮影日時',
     secSensor: '環境センサー', badgeWait: '待機中', badgeNone: 'センサーなし', badgeCount: '{n}種検出',
     syncPrompt: '現像済み写真にセンサー情報がありませんか？', btnSync: 'RAW同期',
     chkGps: 'GPS座標', chkAlt: '高度', chkPressure: '気圧', chkCompass: 'コンパス', chkTemp: '気温', chkLevel: '傾き(P/R)',
     lblGpsFmt: 'GPS表記', gpsDms: '度分秒 (35°09\'32"N)', gpsDec: '10進数 (35.1589°N)', gpsShort: '簡易 (35.16°N)',
     lblPressUnit: '気圧単位',
     secEdit: 'EXIF・センサー編集', edMake: 'メーカー', edModel: 'モデル', edLens: 'レンズ',
-    edAperture: '絞り', edShutter: 'シャッター', edIso: 'ISO', edFocal: '35mm換算', edDate: '撮影日時',
+    edAperture: '絞り', edShutter: 'シャッター', edIso: 'ISO', edFocal: '焦点距離', edDate: '撮影日時',
     edLat: '緯度', edLon: '経度', edAlt: '高度 (m)', edPressure: '気圧 (hPa)',
     edTemp: '気温 (°C)', edCompass: '方位 (°)', edPitch: 'ピッチ (°)', edRoll: 'ロール (°)',
     secExport: '形式変換・保存', lblFormat: '出力形式', lblMaxSize: '最大解像度', sizeOrig: 'オリジナル (iOS最大3600px)', lblQuality: '画質',
@@ -752,6 +781,7 @@ const I18N = {
     toastSynced: '{name}からEXIF・センサー情報を同期しました。',
     toastSyncNone: '選択したファイルにEXIFタグが見つかりませんでした。',
     toastSample: 'サンプル写真を読み込みました。',
+    toastPacking: 'ZIP作成中 ({cur} / {total})…',
     toastSaved: '保存完了: {name}',
     toastWebpLoad: 'Safari用WebPエンコーダーを読み込み中…',
     toastWebpOffline: 'オフラインではSafariのWebP変換ができないためJPEGで保存します。'
@@ -782,18 +812,8 @@ function applyLanguage(lang) {
 }
 
 /* ============================================================================
- * 1. iOS Detection, Flat Minimal Home Screen Icon, Service Worker & Toast
+ * 2. PWA Home Screen Icon, Service Worker, Toast & UTF-8 ZIP Builder
  * ============================================================================ */
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-const supportsNativeWebP = (() => {
-  try {
-    const c = document.createElement('canvas'); c.width = 1; c.height = 1;
-    return c.toDataURL('image/webp').startsWith('data:image/webp');
-  } catch { return false; }
-})();
-
 (function injectAppleTouchIcon() {
   try {
     const c = document.createElement('canvas'); c.width = 180; c.height = 180;
@@ -825,8 +845,95 @@ function showToast(msg, duration = 2500) {
   toastTimer = setTimeout(() => el.classList.remove('show'), duration);
 }
 
+const ZipBuilder = (() => {
+  const CRC_TABLE = (() => {
+    const tbl = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      tbl[i] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function build(files) {
+    const encoder = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+    const localParts = [], centralParts = [];
+    let offset = 0;
+
+    for (const file of files) {
+      const nameBytes = encoder.encode(file.name);
+      const data = file.data;
+      const crc = crc32(data);
+
+      const lh = new ArrayBuffer(30);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, data.length, true);
+      lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      localParts.push(new Uint8Array(lh), nameBytes, data);
+
+      const ch = new ArrayBuffer(46);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true);
+      cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      centralParts.push(new Uint8Array(ch), nameBytes);
+
+      offset += 30 + nameBytes.length + data.length;
+    }
+
+    const cdSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], { type: 'application/zip' });
+  }
+  return { build };
+})();
+
 /* ============================================================================
- * 2. Binary EXIF + Exif 2.31 Environmental + GPS + MakerNote Parser
+ * 3. Binary EXIF + Exif 2.31 Environmental + GPS + MakerNote Parser
  * ============================================================================ */
 const ExifParser = (() => {
   function getAscii(view, offset, length) {
@@ -1050,7 +1157,6 @@ const ExifParser = (() => {
     const modelStr = (ifd0[0x0110] || '').trim();
     const lensStr = (exif[0xA434] || maker.lensModel || '').trim();
 
-    // 35mm Equivalent Focal Length (0xA405 primary, Micro Four Thirds 2.0x fallback)
     const rawFocal = typeof exif[0x920A] === 'number' && exif[0x920A] > 0 ? exif[0x920A] : null;
     const focal35Tag = typeof exif[0xA405] === 'number' && exif[0xA405] > 0 ? exif[0xA405] : null;
     let focal35 = null;
@@ -1136,7 +1242,7 @@ const ExifParser = (() => {
 })();
 
 /* ============================================================================
- * 3. Frame Renderer (Photo Frame Typography & Colors Unchanged)
+ * 4. Frame Renderer
  * ============================================================================ */
 function formatGps(latStr, lonStr, mode) {
   const lat = parseFloat(latStr), lon = parseFloat(lonStr);
@@ -1448,7 +1554,7 @@ function renderFramedCanvas(canvas, item, opts, targetMaxSide = 0) {
 }
 
 /* ============================================================================
- * 4. Safari-Safe Multi-Format Encoder & iOS Share Sheet
+ * 5. Multi-Format Encoder, Direct Download, iOS Share & Single-ZIP Batch
  * ============================================================================ */
 let webpWasmEncode = null;
 async function canvasToBlobSmart(canvas, mime, quality) {
@@ -1483,7 +1589,7 @@ function triggerDownload(blob, filename) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 2500);
 }
 
 async function exportItem(item, preferShare = false) {
@@ -1493,7 +1599,8 @@ async function exportItem(item, preferShare = false) {
   const { blob, ext, actualMime } = await canvasToBlobSmart(outCanvas, opts.format, opts.quality);
   const filename = `${item.name}_frame.${ext}`;
 
-  if (preferShare && navigator.share && navigator.canShare) {
+  // Only invoke native Share Sheet on iOS when explicitly requested
+  if (preferShare && isIOS && navigator.share && navigator.canShare) {
     const file = new File([blob], filename, { type: actualMime });
     if (navigator.canShare({ files: [file] })) {
       try {
@@ -1508,10 +1615,52 @@ async function exportItem(item, preferShare = false) {
   showToast(t('toastSaved', { name: filename }));
 }
 
+async function exportAllAsZip() {
+  if (!state.items.length || state.busy) return;
+  if (state.items.length === 1) {
+    await exportItem(state.items[0], false);
+    return;
+  }
+
+  state.busy = true;
+  renderPreview();
+  try {
+    const opts = getOptions();
+    const entries = [];
+    const usedNames = new Map();
+
+    for (let i = 0; i < state.items.length; i++) {
+      showToast(t('toastPacking', { cur: i + 1, total: state.items.length }), 4000);
+      await new Promise(r => setTimeout(r, 15));
+      const item = state.items[i];
+      const outCanvas = document.createElement('canvas');
+      renderFramedCanvas(outCanvas, item, opts, opts.maxSize);
+      const { blob, ext } = await canvasToBlobSmart(outCanvas, opts.format, opts.quality);
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+
+      const baseName = `${item.name}_frame`;
+      const count = (usedNames.get(baseName) || 0) + 1;
+      usedNames.set(baseName, count);
+      const uniqueName = count === 1 ? `${baseName}.${ext}` : `${baseName}_${count}.${ext}`;
+      entries.push({ name: uniqueName, data: bytes });
+    }
+
+    const zipBlob = ZipBuilder.build(entries);
+    const now = new Date();
+    const stamp = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}_${String(now.getHours()).padStart(2,'0')}${String(now.getMinutes()).padStart(2,'0')}`;
+    const zipName = `Photo_Frames_${stamp}.zip`;
+    triggerDownload(zipBlob, zipName);
+    showToast(t('toastSaved', { name: zipName }));
+  } finally {
+    state.busy = false;
+    renderPreview();
+  }
+}
+
 /* ============================================================================
- * 5. State & UI Wiring
+ * 6. State & UI Wiring
  * ============================================================================ */
-const state = { items: [], activeIdx: -1 };
+const state = { items: [], activeIdx: -1, busy: false };
 const $ = (id) => document.getElementById(id);
 
 function getOptions() {
@@ -1606,7 +1755,9 @@ function syncEditorToActive() {
 function renderPreview() {
   const canvas = $('previewCanvas'), dropzone = $('dropzone');
   const has = state.items.length > 0 && state.activeIdx >= 0;
-  ['btnShareOrSave', 'btnSharePane', 'btnDownloadPane', 'btnDownloadAllPane'].forEach(id => { $(id).disabled = !has; });
+  ['btnSaveMain', 'btnSharePane', 'btnDownloadPane', 'btnDownloadAllPane'].forEach(id => {
+    $(id).disabled = !has || state.busy;
+  });
   if (!has) {
     canvas.style.display = 'none';
     dropzone.style.display = 'block';
@@ -1772,15 +1923,11 @@ $('btnSyncOrf').onclick = () => {
 };
 $('exifSyncInput').onchange = (e) => { if (e.target.files[0]) syncExifFromFile(e.target.files[0]); e.target.value = ''; };
 
-$('btnShareOrSave').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], true); };
+// On iOS: opens Share Sheet (Save to Photos). On Windows/Mac/Android: direct file download!
+$('btnSaveMain').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], isIOS); };
 $('btnSharePane').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], true); };
 $('btnDownloadPane').onclick = () => { if (state.activeIdx >= 0) exportItem(state.items[state.activeIdx], false); };
-$('btnDownloadAllPane').onclick = async () => {
-  for (const item of state.items) {
-    await exportItem(item, false);
-    await new Promise(r => setTimeout(r, 280));
-  }
-};
+$('btnDownloadAllPane').onclick = exportAllAsZip;
 
 [
   'optTheme','optAlign','optPadding','optGrain','optHistogram','optShadow',
